@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import { defectEntries } from '../../shared/domain';
 import type { DefectType, Model } from '../../shared/domain';
 import { useAppDispatch, useAppSelector } from '../../shared/hooks';
-import { EmptyCard, PageHeading, Select, StatusCard } from '../../shared/ui';
+import { Select } from '../../shared/select';
+import { EmptyCard, PageHeading, StatusCard } from '../../shared/ui';
 import { inspectionSelectors, loadInspections } from './state';
 import { InspectionTable } from './table';
 
@@ -28,10 +29,14 @@ export function HistoryScreen({ models }: { models: Model[] }) {
     <section className="card history-card">
       <div className="history-filters">
         <label className="search-field"><span className="sr-only">Search by image name</span><Search size={17} /><input placeholder="Search by image name" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-        <Select label="Model" value={model} onChange={setModel}><option value="">All models</option>{models.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}</Select>
-        <Select label="Defect type" value={defect} onChange={(value) => setDefect(value as DefectType | '')}><option value="">All defect types</option>{defectEntries.map(([id, entry]) => <option value={id} key={id}>{entry.label}</option>)}</Select>
-        <Select label="Sort by date" value={order} onChange={setOrder}><option value="new">Newest first</option><option value="old">Oldest first</option></Select>
-        {(search || model || defect || order !== 'new') && <button className="button secondary small" onClick={() => { setSearch(''); setModel(''); setDefect(''); setOrder('new'); }}><FilterX size={15} /> Clear</button>}
+        <Select label="Model" value={model} onChange={setModel}
+          options={[{ value: '', label: 'All models' }, ...models.map((item) => ({ value: item.id, label: item.name }))]} />
+        <Select label="Defect type" value={defect} onChange={setDefect}
+          options={[{ value: '' as const, label: 'All defect types' }, ...defectEntries.map(([value, entry]) => ({ value, label: entry.label }))]} />
+        <Select label="Sort by date" value={order} onChange={setOrder}
+          options={[{ value: 'new', label: 'Newest first' }, { value: 'old', label: 'Oldest first' }]} />
+        <button type="button" className="button secondary small reset-filter" disabled={!search && !model && !defect && order === 'new'}
+          onClick={() => { setSearch(''); setModel(''); setDefect(''); setOrder('new'); }}><FilterX size={15} aria-hidden="true" /> Clear</button>
       </div>
       {history.status !== 'ready' ? <StatusCard operation={history} onRetry={() => void dispatch(loadInspections())} pending="Loading inspection history…" /> :
         rows.length ? <><InspectionTable rows={rows} /><p className="table-footer">{rows.length} {rows.length === 1 ? 'inspection' : 'inspections'}</p></> :

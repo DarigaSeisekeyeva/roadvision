@@ -63,7 +63,7 @@ function Workspace({ user }: { user: User }) {
 
   return <Layout user={user} unread={notifications.filter((notice) => !notice.read).length} logout={logout} onLogout={() => void logoutNow()}>
     <Routes>
-      <Route path="/" element={<DashboardScreen user={user} inspections={inspections} models={models.data} history={history}
+      <Route path="/" element={<DashboardScreen inspections={inspections} models={models.data} history={history}
         retry={() => void dispatch(loadInspections())} renderTable={(rows) => <InspectionTable rows={rows} />} />} />
       <Route path="/detection/new" element={<NewDetectionScreen modelCatalog={models} defaultModelId={settings.data?.defaultModelId} retryModels={() => void dispatch(loadModels())} />} />
       <Route path="/inspections" element={<HistoryScreen models={models.data} />} />

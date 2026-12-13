@@ -1,10 +1,9 @@
-import { useId } from 'react';
 import type { ReactNode } from 'react';
-import { AlertCircle, ChevronDown, FlaskConical, Inbox, LoaderCircle } from 'lucide-react';
+import { AlertCircle, FlaskConical, Inbox, LoaderCircle } from 'lucide-react';
 import type { Operation } from './async';
 
 export function Brand({ dark = false }: { dark?: boolean }) {
-  return <div className={`brand ${dark ? 'brand-dark' : ''}`}><img src="/favicon.svg" alt="" /><div><strong>RoadVision</strong><span>RESEARCH WORKSPACE</span></div></div>;
+  return <div className={`brand ${dark ? 'brand-dark' : ''}`}><img src="/favicon.svg" alt="" /><strong>RoadVision</strong></div>;
 }
 
 export function MockBadge() {
@@ -13,16 +12,6 @@ export function MockBadge() {
 
 export function PageHeading({ title, description, action }: { title: string; description: string; action?: ReactNode }) {
   return <div className="page-heading"><div><h1>{title}</h1><p>{description}</p></div>{action}</div>;
-}
-
-export function Select({ label, value, onChange, children, disabled }: {
-  label: string; value: string; onChange: (value: string) => void; children: ReactNode; disabled?: boolean;
-}) {
-  const labelId = useId();
-  return <label className="select-field"><span id={labelId}>{label}</span><span className="select-wrap">
-    <select aria-labelledby={labelId} value={value} onChange={(event) => onChange(event.target.value)} disabled={disabled}>{children}</select>
-    <ChevronDown size={15} aria-hidden="true" />
-  </span></label>;
 }
 
 export function StatusCard({ operation, onRetry, pending = 'Loading…' }: { operation: Operation; onRetry?: () => void; pending?: string }) {

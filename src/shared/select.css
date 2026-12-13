@@ -1,0 +1,107 @@
+.select-field {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.select-field > label {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  width: 100%;
+  min-height: 35px;
+  padding: 0 9px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 540;
+  text-align: left;
+}
+
+.select-trigger:hover:not(:disabled), .select-trigger[data-state="open"] {
+  border-color: #b4c1ac;
+  background: var(--surface-muted);
+}
+
+.select-trigger[data-state="open"] .select-chevron {
+  transform: rotate(180deg);
+}
+
+.select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-chevron {
+  flex: none;
+  color: var(--muted);
+}
+
+.select-content {
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: var(--radix-select-trigger-width);
+  max-width: min(20rem, var(--radix-select-content-available-width));
+  max-height: min(17rem, var(--radix-select-content-available-height));
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  box-shadow: 0 6px 18px #20252022;
+  color: var(--ink);
+}
+
+.select-viewport {
+  padding: 4px;
+}
+
+.select-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15px;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  min-height: 33px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: default;
+}
+
+.select-option[data-state="checked"] {
+  color: #314b28;
+  font-weight: 620;
+}
+
+.select-option[data-highlighted] {
+  background: #edf3e5;
+  outline: 1px solid #c5d6bb;
+  outline-offset: -1px;
+}
+
+.select-indicator, .select-scroll {
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+
+.select-scroll {
+  flex: none;
+  height: 22px;
+  background: var(--surface-muted);
+}
+
+@media (pointer: coarse) {
+  .select-trigger, .select-option { min-height: 44px; }
+}

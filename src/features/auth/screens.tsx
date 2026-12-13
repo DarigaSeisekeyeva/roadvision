@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { ArrowRight, Eye, EyeOff, FlaskConical, LoaderCircle, ScanLine, UserRound } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, FlaskConical, LoaderCircle, UserRound } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../../shared/hooks';
 import { demoCredentials } from '../../shared/domain';
 import type { User } from '../../shared/domain';
@@ -27,8 +27,7 @@ function SignInForm({ operation, authenticate }: { operation: Operation; authent
     <div className="login-visual">
       <Brand dark />
       <div className="login-story">
-        <div className="login-tag"><ScanLine size={16} /> ROAD SURFACE INTELLIGENCE</div>
-        <h1>See the road<br />in <em>greater detail.</em></h1>
+        <h1>Road surface<br />inspection</h1>
         <p>Inspect road imagery and compare model performance from one research workspace.</p>
       </div>
       <div className="login-visual-end"><FlaskConical size={15} /> RoadVision research demo</div>
@@ -36,7 +35,6 @@ function SignInForm({ operation, authenticate }: { operation: Operation; authent
     <section className="login-panel">
       <div className="login-inner">
         <div className="login-mobile-brand"><Brand /></div>
-        <div className="login-eyebrow">RESEARCHER ACCESS</div>
         <h2>Sign in to RoadVision</h2>
         <p className="login-intro">Enter your credentials to open the workspace.</p>
         <form onSubmit={submit} className="form-stack">

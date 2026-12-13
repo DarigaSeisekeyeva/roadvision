@@ -6,7 +6,7 @@ import { idle } from '../../shared/async';
 import { dateTime, defectEntries, defectTypes } from '../../shared/domain';
 import type { Inspection } from '../../shared/domain';
 import { useAppDispatch, useAppSelector, useObjectUrl } from '../../shared/hooks';
-import { MockBadge, PageHeading, StatusCard } from '../../shared/ui';
+import { PageHeading, StatusCard } from '../../shared/ui';
 import { getImage } from './image';
 import { inspectionSelectors, loadInspection } from './state';
 
@@ -21,7 +21,7 @@ export function DetailsScreen() {
   }, [dispatch, id, inspection, operation]);
   return <>
     <Link className="back-link" to="/inspections"><ArrowLeft size={16} /> Detection history</Link>
-    <PageHeading title="Inspection details" description={inspection?.filename ?? 'View the simulated inspection result.'} action={<MockBadge />} />
+    <PageHeading title="Inspection details" description={inspection?.filename ?? 'View the simulated inspection result.'} />
     {inspection ? <InspectionView key={inspection.id} inspection={inspection} image={inspection.imageUrl ?? image} /> :
       <StatusCard operation={operation ?? idle()} onRetry={() => void dispatch(loadInspection(id))} pending="Loading inspection…" />}
   </>;

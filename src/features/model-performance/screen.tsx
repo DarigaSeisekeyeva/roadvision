@@ -5,7 +5,8 @@ import type { Operation } from '../../shared/async';
 import { metricSpecs } from '../../shared/domain';
 import type { Benchmark, Device, Metric, Model } from '../../shared/domain';
 import { useAppDispatch, useAppSelector } from '../../shared/hooks';
-import { EmptyCard, MockBadge, PageHeading, Select, StatusCard } from '../../shared/ui';
+import { Select } from '../../shared/select';
+import { EmptyCard, PageHeading, StatusCard } from '../../shared/ui';
 import { compare, formatMetric } from './metrics';
 import { loadBenchmark, loadDevices, loadModels } from './state';
 
@@ -24,7 +25,7 @@ export function PerformanceScreen({ defaultDeviceId }: { defaultDeviceId?: strin
   const optimized = models.data.find((model) => model.type === 'Optimized' && model.id === optimizedId) ?? models.data.find((model) => model.type === 'Optimized');
 
   return <>
-    <PageHeading title="Model performance" description="Compare detection quality and resource usage across device profiles." action={<MockBadge />} />
+    <PageHeading title="Model performance" description="Compare detection quality and resource usage across device profiles." />
     {models.status !== 'ready' ? <StatusCard operation={models} onRetry={() => void dispatch(loadModels())} pending="Loading model catalog…" /> :
       devices.status !== 'ready' ? <StatusCard operation={devices} onRetry={() => void dispatch(loadDevices())} pending="Loading device profiles…" /> :
       device && baseline && optimized ? <PerformanceView device={device} devices={devices.data} models={models.data} baseline={baseline} optimized={optimized}
@@ -44,9 +45,12 @@ function PerformanceView({ device, devices, models, baseline, optimized, selectD
   return <>
     <section className="card benchmark-controls"><div className="form-card-heading"><span className="soft-icon"><Laptop size={22} /></span><div><h2>Comparison setup</h2><p>{device.description}</p></div></div>
       <div className="filter-controls">
-        <Select label="Device profile" value={device.id} onChange={selectDevice}>{devices.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</Select>
-        <Select label="Baseline model" value={baseline.id} onChange={selectBaseline}>{models.filter((item) => item.type === 'Baseline').map((item) => <option key={item.id} value={item.id}>{item.name} v{item.version}</option>)}</Select>
-        <Select label="Optimized model" value={optimized.id} onChange={selectOptimized}>{models.filter((item) => item.type === 'Optimized').map((item) => <option key={item.id} value={item.id}>{item.name} v{item.version}</option>)}</Select>
+        <Select label="Device profile" value={device.id} onChange={selectDevice}
+          options={devices.map((item) => ({ value: item.id, label: item.name }))} />
+        <Select label="Baseline model" value={baseline.id} onChange={selectBaseline}
+          options={models.filter((item) => item.type === 'Baseline').map((item) => ({ value: item.id, label: `${item.name} v${item.version}` }))} />
+        <Select label="Optimized model" value={optimized.id} onChange={selectOptimized}
+          options={models.filter((item) => item.type === 'Optimized').map((item) => ({ value: item.id, label: `${item.name} v${item.version}` }))} />
       </div>
     </section>
     <div className="catalog-grid">{models.map((model) => <section className="card catalog-card" key={model.id}>

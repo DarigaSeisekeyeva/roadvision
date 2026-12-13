@@ -6,6 +6,11 @@ async function enter(page: Page, path = '/') {
   await page.getByRole('button', { name: 'Continue with demo account' }).click();
 }
 
+async function chooseOption(page: Page, label: string, option: string) {
+  await page.getByRole('combobox', { name: label, exact: true }).click();
+  await page.getByRole('option', { name: option, exact: true }).click();
+}
+
 test('private routes, invalid and valid sign-in, profile, persistence and sign-out', async ({ page }) => {
   await page.goto('/inspections');
   await expect(page).toHaveURL(/sign-in/);
@@ -44,8 +49,8 @@ test('demo detection retries, shows aligned boxes and updates history, analytics
   await expect(page.getByRole('button', { name: 'Pothole, 97% confidence' })).toHaveCount(0);
   await page.getByRole('navigation').getByRole('link', { name: 'Dashboard' }).click();
   await expect(page.locator('.metric-card').first()).toContainText('25');
-  await page.getByLabel('Model', { exact: true }).selectOption('optimized');
-  await page.getByLabel('Defect type', { exact: true }).selectOption('pothole');
+  await chooseOption(page, 'Model', 'Optimized CNN');
+  await chooseOption(page, 'Defect type', 'Pothole');
   await expect(page.locator('.metric-card').first()).not.toContainText('25');
   await page.getByRole('navigation').getByRole('link', { name: 'Detection history' }).click();
   await page.getByLabel('Search by image name').fill('road_segment_01.jpg');
@@ -61,21 +66,21 @@ test('demo detection retries, shows aligned boxes and updates history, analytics
 
 test('settings apply across modules; clear pavement succeeds without a notice', async ({ page }) => {
   await enter(page, '/settings');
-  await page.getByLabel('Default detection model').selectOption('baseline');
-  await page.getByLabel('Default device profile').selectOption('edge');
+  await chooseOption(page, 'Default detection model', 'Baseline CNN');
+  await chooseOption(page, 'Default device profile', 'Edge Device');
   await page.getByRole('switch').uncheck();
   await page.getByRole('button', { name: 'Save settings' }).click();
   await expect(page.getByText('Settings saved.')).toBeVisible();
   await page.reload();
   await expect(page.getByRole('switch')).not.toBeChecked();
   await page.getByRole('navigation').getByRole('link', { name: 'New detection' }).click();
-  await expect(page.getByLabel('Detection model')).toHaveValue('baseline');
+  await expect(page.getByRole('combobox', { name: 'Detection model' })).toHaveText('Baseline CNN v1.0');
   await page.getByRole('button', { name: 'Clear pavement' }).click();
   await page.getByRole('button', { name: 'Run detection' }).click();
   await expect(page.getByText('No defects in this simulated result.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Notifications, 1 unread' })).toBeVisible();
   await page.getByRole('navigation').getByRole('link', { name: 'Model performance' }).click();
-  await expect(page.getByLabel('Device profile', { exact: true })).toHaveValue('edge');
+  await expect(page.getByRole('combobox', { name: 'Device profile' })).toHaveText('Edge Device');
   await expect(page.getByText('Simulated benchmark conditions')).toBeVisible();
 });
 
@@ -103,10 +108,9 @@ test('benchmark failure and retry, then out-of-order device responses', async ({
   await expect(page.getByRole('alert')).toContainText('Benchmark results could not be loaded');
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: 'Benchmark comparison' })).toBeVisible();
-  const device = page.getByLabel('Device profile', { exact: true });
   const slowResponse = page.waitForResponse('**/api/benchmarks/edge');
-  await device.selectOption('edge');
-  await device.selectOption('desktop');
+  await chooseOption(page, 'Device profile', 'Edge Device');
+  await chooseOption(page, 'Device profile', 'Desktop CPU');
   await expect(page.locator('.benchmark-context')).toContainText('Desktop CPU');
   await slowResponse;
   await expect(page.locator('.benchmark-context')).toContainText('Desktop CPU');
@@ -121,4 +125,39 @@ test('empty history and history error can be reproduced independently', async ({
   await expect(page.getByRole('alert')).toContainText('history is temporarily unavailable');
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByRole('heading', { name: 'Recent inspections' })).toBeVisible();
+});
+
+test('dashboard filters support keyboard selection and keep Reset in place', async ({ page }) => {
+  await enter(page);
+  const period = page.getByRole('combobox', { name: 'Period' });
+  const reset = page.getByRole('button', { name: 'Reset', exact: true });
+  const total = page.locator('.metric-card').first();
+  await expect(total).toContainText('24');
+  await expect(reset).toBeVisible();
+  await expect(reset).toBeDisabled();
+  const initialPosition = await reset.boundingBox();
+
+  await period.press('Enter');
+  await expect(page.getByRole('listbox', { name: 'Period' })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Last 30 days' })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(page.getByRole('option', { name: 'Last 7 days' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(period).toHaveText('Last 7 days');
+  await expect(total).not.toContainText('24');
+  await expect(reset).toBeEnabled();
+  expect(await reset.boundingBox()).toEqual(initialPosition);
+
+  await chooseOption(page, 'Model', 'Optimized CNN');
+  await chooseOption(page, 'Model', 'All models');
+  await period.press('Enter');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await expect(period).toBeFocused();
+  await expect(period).toHaveText('Last 7 days');
+  await reset.click();
+  await expect(period).toHaveText('Last 30 days');
+  await expect(reset).toBeDisabled();
+  await expect(total).toContainText('24');
+  expect(await reset.boundingBox()).toEqual(initialPosition);
 });

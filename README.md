@@ -36,7 +36,7 @@ MSW requires a browser with Service Workers and browser storage enabled on local
 
 ## Main workflows
 
-- **Dashboard.** Filter counts, average confidence, average simulated inference time, activity, defect mix, and recent inspections by time period, model, and defect type. A defect filter includes inspections containing that class and limits object counts and confidence to matching objects.
+- **Dashboard.** Filter counts, average confidence, average simulated inference time, activity, defect mix, and recent inspections by time period, model, and defect type. A defect filter includes inspections containing that class and limits object counts and confidence to matching objects. Reset returns to the last 30 days, all models, and all defect types.
 - **Detection.** Choose a JPG, JPEG or PNG (10 MB maximum) or a demo image. Demo images include coordinated bounding boxes, and the clear image produces a successful zero-defect result.
 - **Detection history.** Search by filename, filter by model and defect type, sort by date, and re-open completed results. An uploaded file stays in the current tab’s temporary preview cache, which holds up to six originals until reload or sign-out.
 - **Model performance.** Compare seven metrics for the same device and fixture conditions. Quality changes use percentage points. Resource and throughput changes use relative percentages. Each bar pair uses its own metric scale.
@@ -44,7 +44,7 @@ MSW requires a browser with Service Workers and browser storage enabled on local
 
 ## Structure and architecture
 
-React, TypeScript, Vite, React Router, Redux Toolkit, MSW, Recharts, Lucide and CSS. ESLint, Vitest and Playwright cover code and behavior.
+React, TypeScript, Vite, React Router, Redux Toolkit, MSW, Recharts, Lucide and CSS. Shared dropdowns use Radix Select for keyboard and focus behavior. Geist is used for interface text and IBM Plex Mono for metrics. ESLint, Vitest and Playwright cover code and behavior.
 
 | Directory | Scope |
 | --- | --- |
@@ -54,7 +54,7 @@ React, TypeScript, Vite, React Router, Redux Toolkit, MSW, Recharts, Lucide and 
 | `src/features/analytics/` | Filter semantics, memoized aggregates, trends and chart rendering |
 | `src/features/model-performance/` | Model catalog, device profiles, benchmark lifecycle and comparison |
 | `src/features/notifications/`, `src/features/settings/` | Completion inbox and durable user preferences |
-| `src/shared/` | Typed REST contracts, API adapter, thumbnail object-URL hook, and common UI |
+| `src/shared/` | Typed REST contracts, API adapter, image-preview hook, and common UI including the shared dropdown |
 | `src/mocks/` | MSW handlers, example fixtures, scenarios, and browser persistence |
 | `docs/`, `tests/` | Architecture, report, defense, asset provenance and automated checks |
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, CircleHelp, FlaskConical, History, LayoutDashboard, LogOut, Menu, ScanLine, Settings as SettingsIcon, UserRound, X } from 'lucide-react';
+import { Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, History, LayoutDashboard, LogOut, Menu, ScanLine, Settings as SettingsIcon, UserRound, X } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { Operation } from '../shared/async';
 import type { User } from '../shared/domain';
@@ -47,10 +47,7 @@ export function Layout({ user, unread, logout, onLogout, children }: {
           {to === '/notifications' && unread > 0 && <b className="nav-count">{unread}</b>}
         </NavLink>
       </div>)}</nav>
-      <div className="sidebar-bottom">
-        <div className="demo-environment"><span className="environment-icon"><FlaskConical size={16} /></span><div><strong>Demo environment</strong><span>Simulated research data</span></div></div>
-        <div className="sidebar-foot"><CircleHelp size={14} /> Advanced Frontend · Assignment 1</div>
-      </div>
+      <div className="sidebar-bottom"><span className="workspace-marker" aria-hidden="true" /> Research workspace</div>
     </aside>
     <div className="workspace">
       <header className="topbar">

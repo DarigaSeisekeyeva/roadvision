@@ -4,7 +4,7 @@ All four assets were created for this project using the built-in OpenAI ImageGen
 
 | File | Use |
 | --- | --- |
-| [hero.jpg](../public/images/hero.jpg) | Dashboard and sign-in background |
+| [hero.jpg](../public/images/hero.jpg) | Sign-in background |
 | [pothole.jpg](../public/images/pothole.jpg) | Pothole and longitudinal crack fixture |
 | [cracks.jpg](../public/images/cracks.jpg) | Alligator and transverse crack fixture |
 | [clear.jpg](../public/images/clear.jpg) | Zero-defect fixture |

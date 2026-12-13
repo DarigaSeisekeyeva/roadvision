@@ -3,7 +3,8 @@ import type { DragEvent, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, CircleHelp, Cpu, ImagePlus, LoaderCircle, ScanLine, UploadCloud, X } from 'lucide-react';
 import { useAppDispatch, useAppSelector, useObjectUrl } from '../../shared/hooks';
-import { EmptyCard, InlineFeedback, MockBadge, PageHeading, Select, StatusCard } from '../../shared/ui';
+import { Select } from '../../shared/select';
+import { EmptyCard, InlineFeedback, PageHeading, StatusCard } from '../../shared/ui';
 import type { Operation, Resource } from '../../shared/async';
 import type { Model, Sample } from '../../shared/domain';
 import { clearRunFeedback, loadSamples, runInspection } from './state';
@@ -82,7 +83,7 @@ export function NewDetectionScreen({ modelCatalog, defaultModelId, retryModels }
   }
 
   return <>
-    <PageHeading title="New detection" description="Select a road surface image and a model to run a simulated inspection." action={<MockBadge />} />
+    <PageHeading title="New detection" description="Select a road surface image and a model to run a simulated inspection." />
     {modelCatalog.status !== 'ready' ? <StatusCard operation={modelCatalog} onRetry={retryModels} pending="Loading detection models…" /> :
       modelCatalog.data.length === 0 ? <EmptyCard title="No detection models available" /> :
       <DetectionForm selection={selection} preview={sample?.imageUrl ?? objectUrl} models={modelCatalog.data} modelId={modelId}
@@ -129,7 +130,8 @@ function DetectionForm(props: DetectionFormProps) {
         })}</div>}
     </section>
     <section className="card config-card"><div className="form-card-heading"><span className="soft-icon"><Cpu size={21} /></span><div><h2>Detection setup</h2><p>Choose the model for this inspection.</p></div></div>
-      <Select label="Detection model" value={modelId} onChange={setModel} disabled={pending}>{models.map((model) => <option value={model.id} key={model.id}>{model.name} v{model.version}</option>)}</Select>
+      <Select label="Detection model" value={modelId} onChange={setModel} disabled={pending}
+        options={models.map((model) => ({ value: model.id, label: `${model.name} v${model.version}` }))} />
       <div className="inline-note"><CircleHelp size={18} /><span>Results are simulated. Demo images include example annotations. Uploaded images receive synthetic results without bounding boxes.</span></div>
       <InlineFeedback operation={operation} />
       <button className="button primary wide" disabled={!selection || !modelId || pending || validating}>{pending ? <><LoaderCircle size={17} className="spin" /> Processing image…</> : <><ScanLine size={18} /> {operation.status === 'error' ? 'Retry detection' : 'Run detection'}</>}</button>
