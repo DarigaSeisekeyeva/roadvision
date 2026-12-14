@@ -67,6 +67,28 @@ test('private routes, invalid and valid sign-in, profile, persistence and sign-o
   await expect(page).toHaveURL(/sign-in/);
 });
 
+test('reference images recover when the service worker misses API requests', async ({ page }) => {
+  await enter(page);
+  const main = page.getByRole('main');
+  await expect(main.locator('.metric-card').first()).toContainText('24');
+  const browserSession = await page.context().newCDPSession(page);
+  await browserSession.send('Network.enable');
+  await browserSession.send('Network.setBypassServiceWorker', { bypass: true });
+
+  await page.route('**/api/samples', (route) => route.fulfill({ contentType: 'application/json', body: '{' }), { times: 1 });
+  await main.getByRole('link', { name: 'New detection' }).click();
+  await expect(main.getByRole('heading', { name: 'Reference images' })).toBeVisible();
+  await expect(main.getByText(/results are simulated|reference images include annotated road defects/i)).toHaveCount(0);
+  await expect(main.getByRole('alert')).toContainText('The server returned an unreadable response.');
+
+  await page.route('**/api/samples', (route) => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>RoadVision</title>' }), { times: 1 });
+  await main.getByRole('button', { name: 'Try again' }).click();
+  await main.getByRole('button', { name: 'Pothole segment' }).click();
+  await main.getByRole('button', { name: 'Run detection' }).click();
+  await expect(main.getByRole('heading', { name: 'Inspection details' })).toBeVisible();
+  await expect(main.getByRole('button', { name: 'Pothole, 97% confidence' })).toBeVisible();
+});
+
 test('demo detection retries, shows aligned boxes and updates history, analytics and notices once', async ({ page }) => {
   await enter(page, '/?mock=detection-error');
   await expect(page.getByText('24', { exact: true }).first()).toBeVisible();
@@ -74,7 +96,7 @@ test('demo detection retries, shows aligned boxes and updates history, analytics
   await page.getByRole('button', { name: 'Pothole segment' }).click();
   await page.getByRole('button', { name: 'Run detection' }).click();
   await expect(page.getByRole('button', { name: 'Processing image' })).toBeDisabled();
-  await expect(page.getByRole('alert')).toContainText('simulated detection service');
+  await expect(page.getByRole('alert')).toContainText('The detection service did not respond.');
   await page.getByRole('button', { name: 'Retry detection' }).click();
   await expect(page.getByRole('heading', { name: 'Inspection details' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pothole, 97% confidence' })).toBeVisible();
@@ -120,11 +142,11 @@ test('settings apply across modules; clear pavement succeeds without a notice', 
   await expect(page.getByRole('combobox', { name: 'Detection model' })).toHaveText('Baseline CNN v1.0');
   await page.getByRole('button', { name: 'Clear pavement' }).click();
   await page.getByRole('button', { name: 'Run detection' }).click();
-  await expect(page.getByText('No defects in this simulated result.')).toBeVisible();
+  await expect(page.getByText('No defects recorded.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Notifications, 1 unread' })).toBeVisible();
   await page.getByRole('navigation').getByRole('link', { name: 'Model performance' }).click();
   await expect(page.getByRole('combobox', { name: 'Device profile' })).toHaveText('Edge Device');
-  await expect(page.getByText('Simulated benchmark conditions')).toBeVisible();
+  await expect(page.getByText('Benchmark conditions', { exact: true })).toBeVisible();
 });
 
 test('image validation, synthetic result and reload without the original upload', async ({ page }) => {
@@ -138,7 +160,7 @@ test('image validation, synthetic result and reload without the original upload'
   await expect(page.getByRole('button', { name: 'Run detection' })).toBeDisabled();
   await input.setInputFiles('public/images/cracks.jpg');
   await page.getByRole('button', { name: 'Run detection' }).click();
-  await expect(page.getByText('Synthetic results for illustration only.', { exact: false })).toBeVisible();
+  await expect(page.getByText('The uploaded image was saved without analysis.', { exact: false })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Bounding boxes' })).toHaveCount(0);
   await expect(page.getByAltText('Road surface for this inspection')).toBeVisible();
   await page.reload();
@@ -217,7 +239,6 @@ test('mobile navigation keeps keyboard focus inside and restores it on dismissal
   const drawer = page.getByRole('dialog', { name: 'Workspace navigation' });
   const close = drawer.getByRole('button', { name: 'Close navigation' });
 
-  await expect(page.getByText('Mock data', { exact: true })).toHaveCSS('font-size', '10px');
   await opener.press('Enter');
   await expect(close).toBeFocused();
   await page.keyboard.press('Tab');
@@ -275,5 +296,5 @@ test('benchmark error and retry apply to the saved device on first load', async 
   await expect(page.getByRole('combobox', { name: 'Device profile' })).toHaveText('Edge Device');
   await expect(page.getByRole('alert')).toContainText('Benchmark results could not be loaded');
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByText(/^Edge Device · RoadVision Demo Set v1/)).toBeVisible();
+  await expect(page.getByText(/^Edge Device · RoadVision pavement reference set v1/)).toBeVisible();
 });

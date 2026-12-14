@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { DragEvent, FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, CircleHelp, Cpu, ImagePlus, LoaderCircle, ScanLine, UploadCloud, X } from 'lucide-react';
+import { Check, Cpu, ImagePlus, LoaderCircle, ScanLine, UploadCloud, X } from 'lucide-react';
 import { useAppDispatch, useAppSelector, useObjectUrl } from '../../shared/hooks';
 import { Select } from '../../shared/select';
 import { EmptyCard, InlineFeedback, PageHeading, StatusCard } from '../../shared/ui';
@@ -84,7 +84,7 @@ export function NewDetectionScreen({ modelCatalog, defaultModelId, retryModels }
   }
 
   return <>
-    <PageHeading title="New detection" description="Select a road surface image and a model to run a simulated inspection." />
+    <PageHeading title="New detection" description="Select a road surface image and a detection model." />
     {modelCatalog.status !== 'ready' ? <StatusCard operation={modelCatalog} onRetry={retryModels} pending="Loading detection models…" /> :
       modelCatalog.data.length === 0 ? <EmptyCard title="No detection models available" /> :
       <DetectionForm selection={selection} preview={sample?.imageUrl ?? objectUrl} models={modelCatalog.data} modelId={modelId}
@@ -108,7 +108,7 @@ function DetectionForm(props: DetectionFormProps) {
   function submit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); run(); }
   return <form className="detection-layout" onSubmit={submit}>
     <section className="card source-card">
-      <div className="card-heading"><div><h2>Road surface image</h2><p>Upload a file or start with a demo image.</p></div><span className="small-icon"><ImagePlus size={18} /></span></div>
+      <div className="card-heading"><div><h2>Road surface image</h2><p>Upload a file or choose from the reference library.</p></div><span className="small-icon"><ImagePlus size={18} /></span></div>
       <input ref={input} type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-label="Upload road image" className="sr-only" tabIndex={-1} disabled={pending}
         onChange={(event) => { chooseFile(event.target.files?.[0]); event.currentTarget.value = ''; }} />
       {preview ? <div className="source-preview"><img src={preview} alt="Selected road surface" /><div className="source-preview-footer"><strong>{filename}</strong>
@@ -123,9 +123,9 @@ function DetectionForm(props: DetectionFormProps) {
         <p role="alert">{error}{retainImage && ' The previous image is still selected. Choose a new file or confirm the previous image.'}</p>
         {retainImage && <button type="button" className="button secondary small" onClick={retainImage}>Use previous image</button>}
       </div>}
-      <h3 className="source-label">Demo images</h3>
-      {samples.status !== 'ready' ? <StatusCard operation={samples} onRetry={retrySamples} pending="Loading demo images…" /> :
-        samples.data.length === 0 ? <EmptyCard title="No demo images available">You can still upload a file.</EmptyCard> :
+      <h3 className="source-label">Reference images</h3>
+      {samples.status !== 'ready' ? <StatusCard operation={samples} onRetry={retrySamples} pending="Loading reference images…" /> :
+        samples.data.length === 0 ? <EmptyCard title="No reference images available">You can still upload a file.</EmptyCard> :
         <div className="sample-grid">{samples.data.map((sample) => {
           const selected = !!selection && 'sample' in selection && selection.sample.id === sample.id;
           return <button type="button" key={sample.id} className={`sample ${selected ? 'selected' : ''}`} aria-pressed={selected} disabled={pending} onClick={() => chooseSample(sample)}>
@@ -136,10 +136,9 @@ function DetectionForm(props: DetectionFormProps) {
     <section className="card config-card"><div className="form-card-heading"><span className="soft-icon"><Cpu size={21} /></span><div><h2>Detection setup</h2><p>Choose the model for this inspection.</p></div></div>
       <Select label="Detection model" value={modelId} onChange={setModel} disabled={pending}
         options={models.map((model) => ({ value: model.id, label: `${model.name} v${model.version}` }))} />
-      <div className="inline-note"><CircleHelp size={18} /><span>Results are simulated. Demo images include example annotations. Uploaded images receive synthetic results without bounding boxes.</span></div>
       <InlineFeedback operation={operation} />
       <button className="button primary wide" disabled={!selection || !modelId || pending || validating || Boolean(error)}>{pending ? <><LoaderCircle size={17} className="spin" /> Processing image…</> : <><ScanLine size={18} /> {operation.status === 'error' ? 'Retry detection' : 'Run detection'}</>}</button>
-      {pending && <p className="operation-text" role="status">Running simulated detection…</p>}
+      {pending && <p className="operation-text" role="status">Processing inspection…</p>}
     </section>
   </form>;
 }

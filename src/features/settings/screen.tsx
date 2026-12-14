@@ -19,7 +19,7 @@ export function SettingsScreen({ models, devices, retryModels, retryDevices }: {
       devices.status !== 'ready' ? <StatusCard operation={devices} onRetry={retryDevices} pending="Loading device profiles…" /> :
       preferences.data && models.data.length && devices.data.length ? <SettingsForm settings={preferences.data} models={models.data} devices={devices.data}
         operation={save} onSave={(settings) => void dispatch(saveSettings(settings))} /> :
-      <EmptyCard title="Settings unavailable">The demo requires an available model and device profile.</EmptyCard>}
+      <EmptyCard title="Settings unavailable">A detection model and device profile are required.</EmptyCard>}
   </>;
 }
 

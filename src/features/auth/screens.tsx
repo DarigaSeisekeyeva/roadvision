@@ -31,7 +31,6 @@ function SignInForm({ operation, authenticate }: { operation: Operation; authent
         <h1>Road surface<br />inspection</h1>
         <p>Inspect road imagery and compare model performance from one research workspace.</p>
       </div>
-      <div className="login-visual-end"><FlaskConical size={15} /> RoadVision research demo</div>
     </div>
     <section className="login-panel">
       <div className="login-inner">
@@ -47,7 +46,7 @@ function SignInForm({ operation, authenticate }: { operation: Operation; authent
           <button className="button primary login-submit" disabled={pending}>{pending ? <><LoaderCircle size={17} className="spin" /> Signing in…</> : <>Sign in <ArrowRight size={17} /></>}</button>
         </form>
         <div className="demo-login">
-          <div className="demo-login-heading"><FlaskConical size={18} /><div><strong>Demo account</strong><p>Explore with simulated research data.</p></div></div>
+          <div className="demo-login-heading"><FlaskConical size={18} /><strong>Demo account</strong></div>
           <dl><div><dt>Email</dt><dd>{demoCredentials.email}</dd></div><div><dt>Password</dt><dd>{demoCredentials.password}</dd></div></dl>
           <button className="button secondary demo-button" disabled={pending} onClick={() => { setEmail(demoCredentials.email); setPassword(demoCredentials.password); authenticate(demoCredentials.email, demoCredentials.password); }}>Continue with demo account <ArrowRight size={16} /></button>
         </div>

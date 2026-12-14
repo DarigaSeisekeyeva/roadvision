@@ -30,6 +30,6 @@ export function createStore(client: RoadVisionApi = api) {
     middleware: (getDefault) => getDefault({ thunk: { extraArgument: client } }).prepend(listener.middleware),
   });
 }
-export const store = createStore();
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
+type AppStore = ReturnType<typeof createStore>;
+export type RootState = ReturnType<AppStore['getState']>;
+export type AppDispatch = AppStore['dispatch'];

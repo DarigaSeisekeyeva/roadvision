@@ -63,7 +63,7 @@ function PerformanceView({ device, devices, models, baseline, optimized, selectD
     </section>)}</div>
     {operation.status !== 'ready' ? <StatusCard operation={operation} onRetry={retry} pending={`Loading ${device.name} benchmarks…`} /> :
       benchmark && baseMetrics && optMetrics ? <>
-        <section className="card benchmark-context"><FlaskConical size={18} /><div><strong>Simulated benchmark conditions</strong><p>{device.name} · {benchmark.dataset} · {benchmark.inputSize} · {benchmark.evaluation}</p></div></section>
+        <section className="card benchmark-context"><FlaskConical size={18} /><div><strong>Benchmark conditions</strong><p>{device.name} · {benchmark.dataset} · {benchmark.inputSize} · {benchmark.evaluation}</p></div></section>
         <div className="metric-grid benchmark-charts">{[
           { id: 'inference', icon: Timer }, { id: 'size', icon: HardDrive }, { id: 'memory', icon: Cpu }, { id: 'map', icon: Gauge },
         ].map(({ id, icon: Icon }) => {

@@ -23,7 +23,7 @@ export const handlers = [
     const body = await request.json() as typeof demoCredentials;
     await pause(400);
     if (body.email.trim().toLowerCase() !== demoCredentials.email || body.password !== demoCredentials.password) {
-      return error('Email or password is incorrect. You can use the demo account below.', 401);
+      return error('Email or password is incorrect.', 401);
     }
     const db = readDatabase();
     writeDatabase({ ...db, active: true });
@@ -46,6 +46,7 @@ export const handlers = [
       return error('The profile photo is invalid.', 400);
     }
     const db = readDatabase();
+    if (!db.active) return error('Sign in before updating your profile.', 401);
     const profile = { ...db.profile, name: name.trim(), avatarUrl: avatarUrl === undefined ? db.profile.avatarUrl : avatarUrl };
     writeDatabase({ ...db, profile });
     return HttpResponse.json(profile);
@@ -71,7 +72,7 @@ export const handlers = [
     if (!db.active) return error('Sign in before running an inspection.', 401);
     const existing = db.inspections.find((inspection) => inspection.id === payload.operationId);
     if (existing) return HttpResponse.json({ inspection: existing, notification: db.notifications.find((notice) => notice.inspectionId === existing.id) });
-    if (failOnce('detection-error')) return error('The simulated detection service did not respond. Run detection again to retry.', 503);
+    if (failOnce('detection-error')) return error('The detection service did not respond. Run detection again to retry.', 503);
     const model = models.find((item) => item.id === payload.modelId);
     if (!model || !payload.filename || !payload.operationId || (payload.sampleId && !samples.some((item) => item.id === payload.sampleId))) {
       return error('Select an image and an available model.', 400);
@@ -101,7 +102,9 @@ export const handlers = [
     await pause();
     if (!models.some((item) => item.id === settings.defaultModelId) || !devices.some((item) => item.id === settings.defaultDeviceId) ||
         typeof settings.detectionNotifications !== 'boolean') return error('Choose an available default model and device.', 400);
-    writeDatabase({ ...readDatabase(), settings });
+    const db = readDatabase();
+    if (!db.active) return error('Sign in before updating settings.', 401);
+    writeDatabase({ ...db, settings });
     return HttpResponse.json(settings);
   }),
   http.get('/api/notifications', async () => { await pause(); return HttpResponse.json(readDatabase().notifications); }),
@@ -109,6 +112,7 @@ export const handlers = [
     const { id } = await request.json() as { id: string | null };
     await pause();
     const db = readDatabase();
+    if (!db.active) return error('Sign in before updating notifications.', 401);
     db.notifications = db.notifications.map((notice) => id === null || notice.id === id ? { ...notice, read: true } : notice);
     writeDatabase(db);
     return HttpResponse.json(db.notifications);

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { AlertCircle, FlaskConical, Inbox, LoaderCircle } from 'lucide-react';
+import { AlertCircle, Inbox, LoaderCircle } from 'lucide-react';
 import type { Operation } from './async';
 
 export function UserAvatar({ name, photo, large = false }: { name: string; photo?: string | null; large?: boolean }) {
@@ -11,10 +11,6 @@ export function UserAvatar({ name, photo, large = false }: { name: string; photo
 
 export function Brand({ dark = false }: { dark?: boolean }) {
   return <div className={`brand ${dark ? 'brand-dark' : ''}`}><img src="/favicon.svg" alt="" /><strong>RoadVision</strong></div>;
-}
-
-export function MockBadge() {
-  return <span className="mock-badge"><FlaskConical size={13} aria-hidden="true" /> Mock data</span>;
 }
 
 export function PageHeading({ title, description, action }: { title: string; description: string; action?: ReactNode }) {

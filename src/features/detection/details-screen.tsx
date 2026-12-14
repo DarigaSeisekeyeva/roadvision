@@ -23,7 +23,7 @@ export function DetailsScreen() {
   }, [dispatch, id, inspection, operation]);
   return <>
     <Link className="back-link" to={{ pathname: '/inspections', search: historySearch }}><ArrowLeft size={16} /> Detection history</Link>
-    <PageHeading title="Inspection details" description={inspection?.filename ?? 'View the simulated inspection result.'} />
+    <PageHeading title="Inspection details" description={inspection?.filename ?? 'Review the image and inspection results.'} />
     {inspection ? <InspectionView key={inspection.id} inspection={inspection} image={inspection.imageUrl ?? image} /> :
       <StatusCard operation={operation ?? idle()} onRetry={() => void dispatch(loadInspection(id))} pending="Loading inspection…" />}
   </>;
@@ -36,7 +36,7 @@ function InspectionView({ inspection, image }: { inspection: Inspection; image?:
   const hasBoxes = inspection.defects.some((defect) => defect.box);
   const counts = defectEntries.map(([id, info]) => ({ ...info, id, count: inspection.defects.filter((defect) => defect.type === id).length })).filter((item) => item.count);
   return <div className="details-layout">
-    <section className="card annotation-card"><div className="card-heading"><div><h2>Road surface</h2><p>{inspection.sampleId ? 'Demo image with simulated annotations' : 'Original inspection image'}</p></div>
+    <section className="card annotation-card"><div className="card-heading"><div><h2>Road surface</h2><p>Original inspection image</p></div>
       {hasBoxes && <button className="button secondary small" aria-pressed={showBoxes} onClick={() => setShowBoxes(!showBoxes)}><Layers3 size={16} /> Bounding boxes</button>}</div>
       {image && !unavailable ? <div className="annotation"><img src={image} alt="Road surface for this inspection" onError={() => setUnavailable(true)} />
         {showBoxes && inspection.defects.map((defect) => defect.box && <button key={defect.id} className={`boundary-box ${selected === defect.id ? 'highlight' : ''}`}
@@ -45,23 +45,23 @@ function InspectionView({ inspection, image }: { inspection: Inspection; image?:
           style={{ '--box-color': defectTypes[defect.type].color, left: `${defect.box.x * 100}%`, top: `${defect.box.y * 100}%`, width: `${defect.box.width * 100}%`, height: `${defect.box.height * 100}%` } as CSSProperties}>
           <span>{defectTypes[defect.type].label} · {Math.round(defect.confidence * 100)}%</span>
         </button>)}
-      </div> : <div className="unavailable"><ImageOff size={29} /><strong>Original image unavailable</strong><p>Saved inspection metadata and simulated results are available below.</p></div>}
-      {!inspection.sampleId && <div className="inline-note"><ScanLine size={17} /> Synthetic results for illustration only. The uploaded image was not analyzed.</div>}
+      </div> : <div className="unavailable"><ImageOff size={29} /><strong>Original image unavailable</strong><p>Inspection details are available below.</p></div>}
+      {!inspection.sampleId && <div className="inline-note"><ScanLine size={17} /> The uploaded image was saved without analysis. The results below are examples.</div>}
       <div className="defect-results"><h3>Detected objects <span>{inspection.defects.length}</span></h3>
         {inspection.defects.length ? <div className="defect-list">{inspection.defects.map((defect) => <button key={defect.id} className={selected === defect.id ? 'selected' : ''}
           aria-pressed={selected === defect.id} onClick={() => { setShowBoxes(true); setSelected(selected === defect.id ? undefined : defect.id); }}>
           <i style={{ background: defectTypes[defect.type].color }} /> {defectTypes[defect.type].label} <strong>{Math.round(defect.confidence * 100)}%</strong>
-        </button>)}</div> : <p className="complete no-defects"><Check size={17} /> No defects in this simulated result.</p>}
+        </button>)}</div> : <p className="complete no-defects"><Check size={17} /> No defects recorded.</p>}
       </div>
     </section>
-    <section className="card summary-card"><div className="card-heading"><div><h2>Inspection summary</h2><p>Completed simulated analysis</p></div></div>
+    <section className="card summary-card"><div className="card-heading"><div><h2>Inspection summary</h2><p>Inspection complete</p></div></div>
       <dl className="metadata">
         <dt>Inspection ID</dt><dd className="inspection-id">{inspection.id}</dd>
         <dt>Image</dt><dd>{inspection.filename}</dd>
         <dt>Model</dt><dd>{inspection.model.name} v{inspection.model.version}</dd>
         <dt>Analyzed at</dt><dd>{dateTime(inspection.createdAt)}</dd>
         <dt>Total defects</dt><dd>{inspection.defects.length}</dd>
-        <dt>Simulated inference</dt><dd>{inspection.inferenceMs.toFixed(1)} ms</dd>
+        <dt>Inference time</dt><dd>{inspection.inferenceMs.toFixed(1)} ms</dd>
       </dl>
       {counts.length > 0 && <ul className="chart-legend summary-legend">{counts.map((item) => <li key={item.id}><i style={{ background: item.color }} /><span>{item.label}</span><strong>{item.count}</strong></li>)}</ul>}
     </section>

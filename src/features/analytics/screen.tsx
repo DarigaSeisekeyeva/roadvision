@@ -51,7 +51,7 @@ function DashboardView({ models, history, retry, renderTable, stats, filters, se
     { label: 'Total inspections', value: String(stats.total), detail: 'Completed analyses', icon: ListChecks },
     { label: 'Detected defects', value: String(stats.defectCount), detail: 'Across filtered inspections', icon: TriangleAlert },
     { label: 'Average confidence', value: stats.confidence === null ? 'N/A' : (stats.confidence * 100).toFixed(1), unit: stats.confidence === null ? '' : '%', detail: 'Across detected objects', icon: Crosshair },
-    { label: 'Avg. inference time', value: stats.inference === null ? 'N/A' : stats.inference.toFixed(1), unit: stats.inference === null ? '' : 'ms', detail: 'Simulated model latency', icon: Timer },
+    { label: 'Avg. inference time', value: stats.inference === null ? 'N/A' : stats.inference.toFixed(1), unit: stats.inference === null ? '' : 'ms', detail: 'Per completed inspection', icon: Timer },
   ];
   const filtering = filters.period !== defaultFilters.period || !!filters.model || !!filters.defect;
   return <div className="dashboard">

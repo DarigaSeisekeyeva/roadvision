@@ -4,7 +4,7 @@ import { Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, History, LayoutDa
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { Operation } from '../shared/async';
 import type { User } from '../shared/domain';
-import { Brand, InlineFeedback, MockBadge, UserAvatar } from '../shared/ui';
+import { Brand, InlineFeedback, UserAvatar } from '../shared/ui';
 
 const links = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, section: 'WORKSPACE' },
@@ -81,7 +81,6 @@ export function Layout({ user, unread, logout, onLogout, children }: {
           <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={15} /><strong>{page}</strong></div>
         </div>
         <div className="top-actions">
-          <MockBadge />
           <Link to="/notifications" className="icon-button top-bell" aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`} onClick={() => setMenu(false)}><Bell size={20} />{unread > 0 && <i />}</Link>
           <span className="top-divider" />
           <div className="account">

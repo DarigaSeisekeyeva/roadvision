@@ -1,21 +1,7 @@
 import type { Benchmark, DetectionRequest, DetectionResponse, Device, Inspection, Model, Notice, ProfileUpdate, Sample, User, UserSettings } from './domain';
 
 type Method = 'GET' | 'POST' | 'PATCH';
-
-async function request<T>(path: string, signal: AbortSignal, method: Method = 'GET', data?: unknown): Promise<T> {
-  const response = await fetch(`/api${path}`, {
-    method,
-    signal,
-    credentials: 'same-origin',
-    headers: data === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: data === undefined ? undefined : JSON.stringify(data),
-  });
-  if (!response.ok) {
-    const body = await response.json().catch(() => null) as { message?: string } | null;
-    throw new Error(body?.message ?? `The request could not be completed (${response.status}).`);
-  }
-  return response.json() as Promise<T>;
-}
+type Transport = (path: string, init: RequestInit) => Promise<Response>;
 
 export interface RoadVisionApi {
   session(signal: AbortSignal): Promise<User | null>;
@@ -35,20 +21,47 @@ export interface RoadVisionApi {
   markRead(id: string | null, signal: AbortSignal): Promise<Notice[]>;
 }
 
-export const api: RoadVisionApi = {
-  session: (signal) => request('/session', signal),
-  login: (data, signal) => request('/session', signal, 'POST', data),
-  logout: (signal) => request('/session/end', signal, 'POST'),
-  profile: (update, signal) => request('/profile', signal, 'PATCH', update),
-  models: (signal) => request('/models', signal),
-  devices: (signal) => request('/devices', signal),
-  samples: (signal) => request('/samples', signal),
-  inspections: (signal) => request('/inspections', signal),
-  inspection: (id, signal) => request(`/inspections/${encodeURIComponent(id)}`, signal),
-  detect: (data, signal) => request('/inspections', signal, 'POST', data),
-  benchmark: (id, signal) => request(`/benchmarks/${encodeURIComponent(id)}`, signal),
-  settings: (signal) => request('/settings', signal),
-  saveSettings: (data, signal) => request('/settings', signal, 'PATCH', data),
-  notifications: (signal) => request('/notifications', signal),
-  markRead: (id, signal) => request('/notifications/read', signal, 'PATCH', { id }),
-};
+export function createApi(send: Transport = (path, init) => fetch(path, init)): RoadVisionApi {
+  async function request<T>(path: string, signal: AbortSignal, method: Method = 'GET', data?: unknown): Promise<T> {
+    const headers = new Headers({ Accept: 'application/json' });
+    if (data !== undefined) headers.set('Content-Type', 'application/json');
+    const response = await send(`/api${path}`, {
+      method,
+      signal,
+      credentials: 'same-origin',
+      headers,
+      body: data === undefined ? undefined : JSON.stringify(data),
+    });
+    if (!response.ok) {
+      const body = await response.json().catch(() => null) as { message?: string } | null;
+      signal.throwIfAborted();
+      throw new Error(body?.message ?? `The request could not be completed (${response.status}).`);
+    }
+    try {
+      return await response.json() as T;
+    } catch {
+      signal.throwIfAborted();
+      throw new Error('The server returned an unreadable response. Please try again.');
+    }
+  }
+
+  return {
+    session: (signal) => request('/session', signal),
+    login: (data, signal) => request('/session', signal, 'POST', data),
+    logout: (signal) => request('/session/end', signal, 'POST'),
+    profile: (update, signal) => request('/profile', signal, 'PATCH', update),
+    models: (signal) => request('/models', signal),
+    devices: (signal) => request('/devices', signal),
+    samples: (signal) => request('/samples', signal),
+    inspections: (signal) => request('/inspections', signal),
+    inspection: (id, signal) => request(`/inspections/${encodeURIComponent(id)}`, signal),
+    detect: (data, signal) => request('/inspections', signal, 'POST', data),
+    benchmark: (id, signal) => request(`/benchmarks/${encodeURIComponent(id)}`, signal),
+    settings: (signal) => request('/settings', signal),
+    saveSettings: (data, signal) => request('/settings', signal, 'PATCH', data),
+    notifications: (signal) => request('/notifications', signal),
+    markRead: (id, signal) => request('/notifications/read', signal, 'PATCH', { id }),
+  };
+}
+
+export const api = createApi();

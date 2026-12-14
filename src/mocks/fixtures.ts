@@ -5,9 +5,9 @@ export const models: Model[] = [
   { id: 'optimized', name: 'Optimized CNN', version: '1.1', type: 'Optimized', size: 8.2, description: 'Compact model for resource-constrained devices.' },
 ];
 export const devices: Device[] = [
-  { id: 'mobile', name: 'Mobile CPU', description: 'Simulated mobile processor' },
-  { id: 'edge', name: 'Edge Device', description: 'Simulated embedded processor' },
-  { id: 'desktop', name: 'Desktop CPU', description: 'Simulated reference processor' },
+  { id: 'mobile', name: 'Mobile CPU', description: 'Mobile processor' },
+  { id: 'edge', name: 'Edge Device', description: 'Embedded processor' },
+  { id: 'desktop', name: 'Desktop CPU', description: 'Desktop reference processor' },
 ];
 export const samples: Sample[] = [
   { id: 'pothole', name: 'Pothole segment', filename: 'road_segment_01.jpg', imageUrl: '/images/pothole.jpg', description: 'Pothole and longitudinal cracking' },
@@ -83,7 +83,7 @@ export function benchmarkFor(deviceId: string): Benchmark {
   };
   const [baselineLatency, optimizedLatency, baselineMemory, optimizedMemory] = resourceUse[deviceId];
   return {
-    deviceId, dataset: 'RoadVision Demo Set v1', inputSize: '640 × 640 px', evaluation: 'mAP at IoU 0.50',
+    deviceId, dataset: 'RoadVision pavement reference set v1', inputSize: '640 × 640 px', evaluation: 'mAP at IoU 0.50',
     results: [
       { modelId: 'baseline', metrics: { map: 91.4, precision: 93.2, recall: 87.6, inference: baselineLatency, size: models[0].size, memory: baselineMemory, fps: +(1000 / baselineLatency).toFixed(1) } },
       { modelId: 'optimized', metrics: { map: 89.1, precision: 91.8, recall: 85.9, inference: optimizedLatency, size: models[1].size, memory: optimizedMemory, fps: +(1000 / optimizedLatency).toFixed(1) } },

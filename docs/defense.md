@@ -4,7 +4,7 @@ Before presenting, run the app locally and open `/?reset=1` in your demo browser
 
 | Time | Screen and actions | What to explain |
 | --- | --- | --- |
-| 0:00–0:40 | Sign-in screen, then Dashboard. | The research question concerns CNN efficiency on constrained devices. RoadVision demonstrates the future inspection and benchmark workflow with labeled mock data. |
+| 0:00–0:40 | Sign-in screen, then Dashboard. | Introduce the research question about CNN efficiency on constrained devices. Explain that the inspections and benchmarks use simulated data. |
 | 0:40–1:35 | Open the architecture diagram. Point to app composition, features, shared API and MSW. | Containers handle orchestration. Presenters receive props and forward UI events. Redux is shared state for persisted entities. Form drafts, device selection and file previews are local. |
 | 1:35–2:55 | Open New detection. Choose **Pothole segment**, select a model, and run it. Point to Processing, then inspect the bounding boxes, per-object confidence, and simulated latency. Toggle the boxes. | The form dispatches a thunk. The HTTP payload carries fixture metadata and a stable operation ID. The overlay uses normalized coordinates against the intrinsic image rectangle. |
 | 2:55–3:50 | Open History, search for `road_segment_01.jpg`, then visit Dashboard and check that the count rose from 24 to 25. Apply a model and defect filter. Open Notifications and mark the new completion as read. | One normalized inspection feeds History and Dashboard. A fulfilled action triggers an app-level notification listener. The defect filter narrows the inspection cohort and the contributing objects. |
