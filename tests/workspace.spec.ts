@@ -55,6 +55,16 @@ test('demo detection retries, shows aligned boxes and updates history, analytics
   await page.getByRole('navigation').getByRole('link', { name: 'Detection history' }).click();
   await page.getByLabel('Search by image name').fill('road_segment_01.jpg');
   await expect(page.getByText('1 inspection', { exact: true })).toBeVisible();
+  await chooseOption(page, 'Model', 'Optimized CNN');
+  await chooseOption(page, 'Defect type', 'Pothole');
+  await chooseOption(page, 'Sort by date', 'Oldest first');
+  await page.getByRole('link', { name: 'Open road_segment_01.jpg' }).click();
+  await page.getByRole('main').getByRole('link', { name: 'Detection history' }).click();
+  await expect(page.getByLabel('Search by image name')).toHaveValue('road_segment_01.jpg');
+  await expect(page.getByRole('combobox', { name: 'Model', exact: true })).toHaveText('Optimized CNN');
+  await expect(page.getByRole('combobox', { name: 'Defect type' })).toHaveText('Pothole');
+  await expect(page.getByRole('combobox', { name: 'Sort by date' })).toHaveText('Oldest first');
+  await expect(page.getByText('1 inspection', { exact: true })).toBeVisible();
   await page.getByRole('navigation').getByRole('link', { name: 'Notifications' }).click();
   await expect(page.getByRole('link', { name: 'Notifications, 2 unread' })).toBeVisible();
   await page.getByRole('button', { name: 'Mark as read', exact: true }).first().click();
@@ -155,9 +165,82 @@ test('dashboard filters support keyboard selection and keep Reset in place', asy
   await expect(page.getByRole('listbox')).toHaveCount(0);
   await expect(period).toBeFocused();
   await expect(period).toHaveText('Last 7 days');
+  await page.getByRole('link', { name: /^Open .*jpg$/ }).first().click();
+  await expect(page.getByRole('heading', { name: 'Inspection details' })).toBeVisible();
+  await page.goBack();
+  await expect(period).toHaveText('Last 7 days');
+  await expect(reset).toBeEnabled();
   await reset.click();
   await expect(period).toHaveText('Last 30 days');
   await expect(reset).toBeDisabled();
   await expect(total).toContainText('24');
   expect(await reset.boundingBox()).toEqual(initialPosition);
+});
+
+test('mobile navigation keeps keyboard focus inside and restores it on dismissal', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enter(page);
+  const opener = page.getByRole('button', { name: 'Open navigation' });
+  const drawer = page.getByRole('dialog', { name: 'Workspace navigation' });
+  const close = drawer.getByRole('button', { name: 'Close navigation' });
+
+  await expect(page.getByText('Mock data', { exact: true })).toHaveCSS('font-size', '10px');
+  await opener.press('Enter');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(drawer.getByRole('link', { name: 'RoadVision dashboard' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  await opener.click();
+  await page.mouse.click(360, 300);
+  await expect(drawer).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  await opener.click();
+  await drawer.getByRole('link', { name: 'Detection history' }).click();
+  await expect(drawer).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Detection history' })).toBeVisible();
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+test('failed image replacement requires a new file or explicit confirmation', async ({ page }) => {
+  await enter(page, '/detection/new');
+  const input = page.getByLabel('Upload road image');
+  const run = page.getByRole('button', { name: 'Run detection' });
+
+  await input.setInputFiles('public/images/pothole.jpg');
+  await expect(run).toBeEnabled();
+  await input.setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('broken PNG') });
+  await expect(page.getByRole('alert')).toContainText('The previous image is still selected');
+  await expect(page.getByText('pothole.jpg', { exact: true })).toBeVisible();
+  await expect(run).toBeDisabled();
+  await chooseOption(page, 'Detection model', 'Baseline CNN v1.0');
+  await expect(run).toBeDisabled();
+  await page.getByRole('button', { name: 'Use previous image' }).click();
+  await expect(run).toBeEnabled();
+
+  await input.setInputFiles({ name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from('broken PNG') });
+  await expect(run).toBeDisabled();
+  await input.setInputFiles('public/images/cracks.jpg');
+  await expect(run).toBeEnabled();
+  await run.click();
+  await expect(page.getByRole('heading', { name: 'Inspection details' })).toBeVisible();
+  await expect(page.getByText('cracks.jpg').first()).toBeVisible();
+});
+
+test('benchmark error and retry apply to the saved device on first load', async ({ page }) => {
+  await enter(page, '/settings');
+  await chooseOption(page, 'Default device profile', 'Edge Device');
+  await page.getByRole('button', { name: 'Save settings' }).click();
+  await expect(page.getByText('Settings saved.')).toBeVisible();
+
+  const firstRequest = page.waitForRequest((request) => request.url().includes('/api/benchmarks/'));
+  await page.goto('/models?mock=benchmark-error');
+  expect(new URL((await firstRequest).url()).pathname).toBe('/api/benchmarks/edge');
+  await expect(page.getByRole('combobox', { name: 'Device profile' })).toHaveText('Edge Device');
+  await expect(page.getByRole('alert')).toContainText('Benchmark results could not be loaded');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await expect(page.getByText(/^Edge Device · RoadVision Demo Set v1/)).toBeVisible();
 });

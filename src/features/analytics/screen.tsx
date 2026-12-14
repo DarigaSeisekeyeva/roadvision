@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowRight, Crosshair, ListChecks, Plus, RotateCcw, Timer, TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -6,6 +6,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { defectEntries } from '../../shared/domain';
 import type { Inspection, Model } from '../../shared/domain';
 import type { Operation } from '../../shared/async';
+import { useFilterParams } from '../../shared/filter-params';
 import { Select } from '../../shared/select';
 import { EmptyCard, PageHeading, StatusCard } from '../../shared/ui';
 import { defaultFilters, selectAnalytics } from './selectors';
@@ -30,7 +31,14 @@ interface DashboardProps {
 }
 
 export function DashboardScreen({ inspections, ...props }: DashboardProps) {
-  const [filters, setFilters] = useState(defaultFilters);
+  const { params, update } = useFilterParams();
+  const filters = useMemo<AnalyticsFilters>(() => ({
+    period: periodOptions.find(({ value }) => value === params.get('period'))?.value ?? defaultFilters.period,
+    model: params.get('model') ?? defaultFilters.model,
+    defect: defectOptions.find(({ value }) => value === params.get('defect'))?.value ?? defaultFilters.defect,
+  }), [params]);
+  const setFilters = ({ period, model, defect }: AnalyticsFilters) =>
+    update({ period: period === defaultFilters.period ? '' : period, model, defect });
   const [now] = useState(() => new Date());
   const stats = selectAnalytics(inspections, filters, now);
   return <DashboardView {...props} stats={stats} filters={filters} setFilters={setFilters} />;

@@ -30,7 +30,7 @@ export function App() {
 
   if (session.status !== 'ready') return <main className="launch-state"><StatusCard operation={session} onRetry={() => void dispatch(restoreSession())} pending="Opening RoadVision…" /></main>;
   if (!session.data) {
-    return location.pathname === '/sign-in' ? <SignInScreen /> : <Navigate to="/sign-in" replace state={{ from: location.pathname }} />;
+    return location.pathname === '/sign-in' ? <SignInScreen /> : <Navigate to="/sign-in" replace state={{ from: location.pathname + location.search + location.hash }} />;
   }
   if (location.pathname === '/sign-in') {
     const target = (location.state as { from?: string } | null)?.from;
@@ -68,7 +68,7 @@ function Workspace({ user }: { user: User }) {
       <Route path="/detection/new" element={<NewDetectionScreen modelCatalog={models} defaultModelId={settings.data?.defaultModelId} retryModels={() => void dispatch(loadModels())} />} />
       <Route path="/inspections" element={<HistoryScreen models={models.data} />} />
       <Route path="/inspections/:id" element={<DetailsScreen />} />
-      <Route path="/models" element={<PerformanceScreen defaultDeviceId={settings.data?.defaultDeviceId} />} />
+      <Route path="/models" element={<PerformanceScreen preferences={settings} />} />
       <Route path="/notifications" element={<NotificationsScreen />} />
       <Route path="/profile" element={<ProfileScreen user={user} />} />
       <Route path="/settings" element={<SettingsScreen models={models} devices={devices} retryModels={() => void dispatch(loadModels())} retryDevices={() => void dispatch(loadDevices())} />} />

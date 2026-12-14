@@ -1,22 +1,24 @@
 import { useEffect, useState } from 'react';
 import { ArrowDown, ArrowUp, Cpu, FlaskConical, Gauge, HardDrive, Laptop, Timer } from 'lucide-react';
 import { idle } from '../../shared/async';
-import type { Operation } from '../../shared/async';
+import type { Operation, Resource } from '../../shared/async';
 import { metricSpecs } from '../../shared/domain';
-import type { Benchmark, Device, Metric, Model } from '../../shared/domain';
+import type { Benchmark, Device, Metric, Model, UserSettings } from '../../shared/domain';
 import { useAppDispatch, useAppSelector } from '../../shared/hooks';
 import { Select } from '../../shared/select';
 import { EmptyCard, PageHeading, StatusCard } from '../../shared/ui';
 import { compare, formatMetric } from './metrics';
 import { loadBenchmark, loadDevices, loadModels } from './state';
 
-export function PerformanceScreen({ defaultDeviceId }: { defaultDeviceId?: string }) {
+export function PerformanceScreen({ preferences }: { preferences: Resource<UserSettings | null> }) {
   const dispatch = useAppDispatch();
   const { models, devices, benchmarks } = useAppSelector((state) => state.performance);
   const [selectedDevice, setSelectedDevice] = useState<string>();
   const [baselineId, setBaselineId] = useState<string>();
   const [optimizedId, setOptimizedId] = useState<string>();
-  const device = devices.data.find((item) => item.id === (selectedDevice ?? defaultDeviceId)) ?? devices.data[0];
+  const waitingForPreferences = preferences.status === 'idle' || preferences.status === 'loading';
+  const device = waitingForPreferences ? undefined :
+    devices.data.find((item) => item.id === (selectedDevice ?? preferences.data?.defaultDeviceId)) ?? devices.data[0];
   const result = device ? benchmarks[device.id] : undefined;
   useEffect(() => {
     if (device && !result) void dispatch(loadBenchmark(device.id));
@@ -28,6 +30,7 @@ export function PerformanceScreen({ defaultDeviceId }: { defaultDeviceId?: strin
     <PageHeading title="Model performance" description="Compare detection quality and resource usage across device profiles." />
     {models.status !== 'ready' ? <StatusCard operation={models} onRetry={() => void dispatch(loadModels())} pending="Loading model catalog…" /> :
       devices.status !== 'ready' ? <StatusCard operation={devices} onRetry={() => void dispatch(loadDevices())} pending="Loading device profiles…" /> :
+      waitingForPreferences ? <StatusCard operation={preferences} pending="Loading workspace preferences…" /> :
       device && baseline && optimized ? <PerformanceView device={device} devices={devices.data} models={models.data} baseline={baseline} optimized={optimized}
         selectDevice={setSelectedDevice} selectBaseline={setBaselineId} selectOptimized={setOptimizedId} benchmark={result?.data}
         operation={result ?? idle()} retry={() => void dispatch(loadBenchmark(device.id))} /> :

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { ArrowLeft, Check, ImageOff, Layers3, ScanLine } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useParams } from 'react-router-dom';
 import { idle } from '../../shared/async';
 import { dateTime, defectEntries, defectTypes } from '../../shared/domain';
 import type { Inspection } from '../../shared/domain';
@@ -12,6 +12,8 @@ import { inspectionSelectors, loadInspection } from './state';
 
 export function DetailsScreen() {
   const { id = '' } = useParams();
+  const { state } = useLocation();
+  const historySearch = (state as { historySearch?: string } | null)?.historySearch;
   const dispatch = useAppDispatch();
   const inspection = useAppSelector((state) => inspectionSelectors.selectById(state, id));
   const operation = useAppSelector((state) => state.detection.details[id]);
@@ -20,7 +22,7 @@ export function DetailsScreen() {
     if (!inspection && !operation) void dispatch(loadInspection(id));
   }, [dispatch, id, inspection, operation]);
   return <>
-    <Link className="back-link" to="/inspections"><ArrowLeft size={16} /> Detection history</Link>
+    <Link className="back-link" to={{ pathname: '/inspections', search: historySearch }}><ArrowLeft size={16} /> Detection history</Link>
     <PageHeading title="Inspection details" description={inspection?.filename ?? 'View the simulated inspection result.'} />
     {inspection ? <InspectionView key={inspection.id} inspection={inspection} image={inspection.imageUrl ?? image} /> :
       <StatusCard operation={operation ?? idle()} onRetry={() => void dispatch(loadInspection(id))} pending="Loading inspection…" />}

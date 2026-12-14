@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, History, LayoutDashboard, LogOut, Menu, ScanLine, Settings as SettingsIcon, UserRound, X } from 'lucide-react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
@@ -20,13 +20,39 @@ export function Layout({ user, unread, logout, onLogout, children }: {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
+  const navigation = useRef<HTMLDialogElement>(null);
+  const closeNavigation = useRef<HTMLButtonElement>(null);
+  const main = useRef<HTMLElement>(null);
+
+  function openNavigation() {
+    setMenu(false);
+    navigation.current?.showModal();
+    setOpen(true);
+    closeNavigation.current?.focus();
+  }
+
+  function selectRoute() {
+    setMenu(false);
+    if (navigation.current?.open) {
+      navigation.current.close();
+      main.current?.focus({ preventScroll: true });
+    }
+  }
   const page = location.pathname === '/profile' ? 'Profile' : location.pathname.startsWith('/inspections/') ? 'Inspection details' :
     links.find((link) => link.to === location.pathname)?.label ?? 'Workspace';
   const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
   useEffect(() => {
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') { setMenu(false); setOpen(false); } };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenu(false); };
     window.addEventListener('keydown', escape);
     return () => window.removeEventListener('keydown', escape);
+  }, []);
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 900px)');
+    function closeOnDesktop(event: MediaQueryListEvent) {
+      if (!event.matches) navigation.current?.close();
+    }
+    mobile.addEventListener('change', closeOnDesktop);
+    return () => mobile.removeEventListener('change', closeOnDesktop);
   }, []);
   useEffect(() => {
     document.title = `${page} | RoadVision`;
@@ -37,21 +63,22 @@ export function Layout({ user, unread, logout, onLogout, children }: {
 
   return <div className="shell">
     <a href="#main" className="skip-link">Skip to content</a>
-    {open && <button className="nav-backdrop" aria-label="Close navigation" onClick={() => setOpen(false)} />}
-    <aside id="sidebar" className={`sidebar ${open ? 'open' : ''}`}>
-      <Link to="/" className="brand-link" aria-label="RoadVision dashboard" onClick={() => { setOpen(false); setMenu(false); }}><Brand dark /></Link>
-      <button className="sidebar-close icon-button" aria-label="Close navigation" onClick={() => setOpen(false)}><X size={22} /></button>
-      <nav aria-label="Main navigation" className="side-nav">{links.map(({ to, label, icon: Icon, section }) => <div className="nav-group-item" key={to}>
-        {section && <div className="nav-label">{section}</div>}
-        <NavLink to={to} end={to === '/'} onClick={() => { setOpen(false); setMenu(false); }} className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`}><Icon size={19} strokeWidth={1.8} /><span>{label}</span>
-          {to === '/notifications' && unread > 0 && <b className="nav-count">{unread}</b>}
-        </NavLink>
-      </div>)}</nav>
-      <div className="sidebar-bottom"><span className="workspace-marker" aria-hidden="true" /> Research workspace</div>
+    <aside className="sidebar desktop-sidebar">
+      <WorkspaceNavigation unread={unread} onNavigate={selectRoute} />
     </aside>
+    <dialog ref={navigation} id="mobile-navigation" className="navigation-dialog" aria-label="Workspace navigation"
+      onClose={() => setOpen(false)} onClick={(event) => {
+        if (event.target === event.currentTarget) navigation.current?.close();
+      }}>
+      <div className="sidebar">
+        <button ref={closeNavigation} className="sidebar-close icon-button" aria-label="Close navigation"
+          onClick={() => navigation.current?.close()}><X size={22} /></button>
+        <WorkspaceNavigation unread={unread} onNavigate={selectRoute} />
+      </div>
+    </dialog>
     <div className="workspace">
       <header className="topbar">
-        <div className="top-left"><button className="icon-button nav-toggle" aria-label="Open navigation" aria-expanded={open} aria-controls="sidebar" onClick={() => setOpen(!open)}><Menu size={22} /></button>
+        <div className="top-left"><button className="icon-button nav-toggle" aria-label="Open navigation" aria-expanded={open} aria-controls="mobile-navigation" onClick={openNavigation}><Menu size={22} /></button>
           <div className="breadcrumbs"><span>Workspace</span><ChevronRight size={15} /><strong>{page}</strong></div>
         </div>
         <div className="top-actions">
@@ -70,7 +97,20 @@ export function Layout({ user, unread, logout, onLogout, children }: {
           </div>
         </div>
       </header>
-      <main id="main" className="content" tabIndex={-1}>{children}</main>
+      <main ref={main} id="main" className="content" tabIndex={-1}>{children}</main>
     </div>
   </div>;
+}
+
+function WorkspaceNavigation({ unread, onNavigate }: { unread: number; onNavigate: () => void }) {
+  return <>
+    <Link to="/" className="brand-link" aria-label="RoadVision dashboard" onClick={onNavigate}><Brand dark /></Link>
+    <nav aria-label="Main navigation" className="side-nav">{links.map(({ to, label, icon: Icon, section }) => <div className="nav-group-item" key={to}>
+      {section && <div className="nav-label">{section}</div>}
+      <NavLink to={to} end={to === '/'} onClick={onNavigate} className={({ isActive }) => `side-link ${isActive ? 'active' : ''}`}><Icon size={19} strokeWidth={1.8} /><span>{label}</span>
+        {to === '/notifications' && unread > 0 && <b className="nav-count">{unread}</b>}
+      </NavLink>
+    </div>)}</nav>
+    <div className="sidebar-bottom"><span className="workspace-marker" aria-hidden="true" /> Research workspace</div>
+  </>;
 }

@@ -14,7 +14,7 @@ type Selection = { sample: Sample } | { file: File };
 interface DetectionFormProps {
   selection?: Selection; preview?: string; models: Model[]; modelId: string; setModel: (id: string) => void;
   samples: Resource<Sample[]>; chooseSample: (sample: Sample) => void; chooseFile: (file?: File) => void; clear: () => void;
-  retrySamples: () => void; validating: boolean; error?: string; operation: Operation; run: () => void;
+  retrySamples: () => void; validating: boolean; error?: string; retainImage?: () => void; operation: Operation; run: () => void;
 }
 
 export function NewDetectionScreen({ modelCatalog, defaultModelId, retryModels }: {
@@ -47,18 +47,19 @@ export function NewDetectionScreen({ modelCatalog, defaultModelId, retryModels }
 
   function resetAttempt() {
     operationId.current = undefined;
-    setError(undefined);
     void dispatch(clearRunFeedback());
   }
   function choose(next?: Selection) {
     validationId.current++;
     setValidating(false);
+    setError(undefined);
     resetAttempt();
     setSelection(next);
   }
   async function chooseFile(next?: File) {
     if (!next) return;
     const id = ++validationId.current;
+    resetAttempt();
     setError(undefined);
     setValidating(true);
     const message = await validateImage(next);
@@ -68,7 +69,7 @@ export function NewDetectionScreen({ modelCatalog, defaultModelId, retryModels }
     choose({ file: next });
   }
   async function run() {
-    if (!selection || !modelId || submitting.current || validating || operation.status === 'loading') return;
+    if (!selection || !modelId || submitting.current || validating || error || operation.status === 'loading') return;
     submitting.current = true;
     const id = operationId.current ??= crypto.randomUUID();
     try {
@@ -89,12 +90,12 @@ export function NewDetectionScreen({ modelCatalog, defaultModelId, retryModels }
       <DetectionForm selection={selection} preview={sample?.imageUrl ?? objectUrl} models={modelCatalog.data} modelId={modelId}
         setModel={(id) => { resetAttempt(); setChosenModel(id); }} samples={samples} chooseSample={(next) => choose({ sample: next })}
         chooseFile={(next) => void chooseFile(next)} clear={() => choose()} retrySamples={() => void dispatch(loadSamples())}
-        validating={validating} error={error} operation={operation} run={() => void run()} />}
+        validating={validating} error={error} retainImage={selection ? () => choose(selection) : undefined} operation={operation} run={() => void run()} />}
   </>;
 }
 
 function DetectionForm(props: DetectionFormProps) {
-  const { selection, preview, models, modelId, setModel, samples, chooseSample, chooseFile, clear, retrySamples, validating, error, operation, run } = props;
+  const { selection, preview, models, modelId, setModel, samples, chooseSample, chooseFile, clear, retrySamples, validating, error, retainImage, operation, run } = props;
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const pending = operation.status === 'loading';
@@ -118,7 +119,10 @@ function DetectionForm(props: DetectionFormProps) {
         <button type="button" className="button secondary small" onClick={() => input.current?.click()} disabled={pending}>Browse files</button>
       </div>}
       {validating && <p className="inline-feedback" role="status">Checking image…</p>}
-      {error && <p className="inline-feedback error" role="alert">{error}</p>}
+      {error && <div className="inline-feedback error image-error">
+        <p role="alert">{error}{retainImage && ' The previous image is still selected. Choose a new file or confirm the previous image.'}</p>
+        {retainImage && <button type="button" className="button secondary small" onClick={retainImage}>Use previous image</button>}
+      </div>}
       <h3 className="source-label">Demo images</h3>
       {samples.status !== 'ready' ? <StatusCard operation={samples} onRetry={retrySamples} pending="Loading demo images…" /> :
         samples.data.length === 0 ? <EmptyCard title="No demo images available">You can still upload a file.</EmptyCard> :
@@ -134,7 +138,7 @@ function DetectionForm(props: DetectionFormProps) {
         options={models.map((model) => ({ value: model.id, label: `${model.name} v${model.version}` }))} />
       <div className="inline-note"><CircleHelp size={18} /><span>Results are simulated. Demo images include example annotations. Uploaded images receive synthetic results without bounding boxes.</span></div>
       <InlineFeedback operation={operation} />
-      <button className="button primary wide" disabled={!selection || !modelId || pending || validating}>{pending ? <><LoaderCircle size={17} className="spin" /> Processing image…</> : <><ScanLine size={18} /> {operation.status === 'error' ? 'Retry detection' : 'Run detection'}</>}</button>
+      <button className="button primary wide" disabled={!selection || !modelId || pending || validating || Boolean(error)}>{pending ? <><LoaderCircle size={17} className="spin" /> Processing image…</> : <><ScanLine size={18} /> {operation.status === 'error' ? 'Retry detection' : 'Run detection'}</>}</button>
       {pending && <p className="operation-text" role="status">Running simulated detection…</p>}
     </section>
   </form>;
