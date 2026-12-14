@@ -92,13 +92,20 @@ test('reference images recover when the service worker misses API requests', asy
 test('demo detection retries, shows aligned boxes and updates history, analytics and notices once', async ({ page }) => {
   await enter(page, '/?mock=detection-error');
   await expect(page.getByText('24', { exact: true }).first()).toBeVisible();
+  const banner = page.getByRole('group', { name: 'Inspection notification' });
+  await expect(banner).toHaveCount(0);
   await page.getByRole('link', { name: 'New detection' }).first().click();
   await page.getByRole('button', { name: 'Pothole segment' }).click();
   await page.getByRole('button', { name: 'Run detection' }).click();
   await expect(page.getByRole('button', { name: 'Processing image' })).toBeDisabled();
   await expect(page.getByRole('alert')).toContainText('The detection service did not respond.');
+  await expect(banner).toHaveCount(0);
   await page.getByRole('button', { name: 'Retry detection' }).click();
   await expect(page.getByRole('heading', { name: 'Inspection details' })).toBeVisible();
+  await expect(banner).toContainText('Inspection complete');
+  await expect(banner).toContainText('road_segment_01.jpg');
+  await banner.getByRole('button', { name: 'Dismiss notification' }).click();
+  await expect(banner).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Pothole, 97% confidence' })).toBeVisible();
   await page.getByRole('button', { name: 'Bounding boxes' }).click();
   await expect(page.getByRole('button', { name: 'Pothole, 97% confidence' })).toHaveCount(0);
@@ -143,6 +150,7 @@ test('settings apply across modules; clear pavement succeeds without a notice', 
   await page.getByRole('button', { name: 'Clear pavement' }).click();
   await page.getByRole('button', { name: 'Run detection' }).click();
   await expect(page.getByText('No defects recorded.')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Inspection notification' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Notifications, 1 unread' })).toBeVisible();
   await page.getByRole('navigation').getByRole('link', { name: 'Model performance' }).click();
   await expect(page.getByRole('combobox', { name: 'Device profile' })).toHaveText('Edge Device');

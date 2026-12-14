@@ -5,10 +5,20 @@ import type { Notice } from '../../shared/domain';
 export const loadNotifications = createApiThunk('notifications/list', (_, api) => api.extra.notifications(api.signal));
 export const markNotificationsRead = createApiThunk('notifications/read', (id: string | null, api) => api.extra.markRead(id, api.signal));
 const notices = createEntityAdapter<Notice>({ sortComparer: (first, second) => second.createdAt.localeCompare(first.createdAt) });
-const initial = notices.getInitialState({ list: idle(), mark: idle() });
+const initial = notices.getInitialState({ list: idle(), mark: idle(), completionId: null as string | null });
 const notifications = createSlice({
   name: 'notifications', initialState: initial,
-  reducers: { addNotification: (state, action: { payload: Notice }) => { notices.addOne(state, action.payload); } },
+  reducers: {
+    addNotification: (state, action: { payload: Notice }) => {
+      const notice = action.payload;
+      if (state.entities[notice.id]) return;
+      notices.addOne(state, notice);
+      if (!notice.read) state.completionId = notice.id;
+    },
+    dismissCompletion: (state, action: { payload: string }) => {
+      if (state.completionId === action.payload) state.completionId = null;
+    },
+  },
   extraReducers: (builder) => builder
     .addCase(loadNotifications.pending, (state) => { state.list = loading(); })
     .addCase(loadNotifications.fulfilled, (state, action) => {
@@ -26,5 +36,5 @@ const notifications = createSlice({
     .addCase(markNotificationsRead.rejected, (state, action) => { state.mark = failed(action.error.message); }),
 });
 export const notificationsReducer = notifications.reducer;
-export const { addNotification } = notifications.actions;
+export const { addNotification, dismissCompletion } = notifications.actions;
 export const notificationSelectors = notices.getSelectors((state: { notifications: typeof initial }) => state.notifications);

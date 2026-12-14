@@ -5,6 +5,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { Operation } from '../shared/async';
 import type { User } from '../shared/domain';
 import { Brand, InlineFeedback, UserAvatar } from '../shared/ui';
+import { CompletionNotification } from '../features/notifications/completion-banner';
 
 const links = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, section: 'WORKSPACE' },
@@ -95,6 +96,7 @@ export function Layout({ user, unread, logout, onLogout, children }: {
           </div>
         </div>
       </header>
+      <CompletionNotification />
       <main ref={main} id="main" className="content" tabIndex={-1}>{children}</main>
     </div>
   </div>;
