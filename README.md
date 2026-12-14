@@ -40,7 +40,8 @@ MSW requires a browser with Service Workers and browser storage enabled on local
 - **Detection.** Choose a JPG, JPEG or PNG (10 MB maximum) or a demo image. Demo images include coordinated bounding boxes, and the clear image produces a successful zero-defect result.
 - **Detection history.** Search by filename, filter by model and defect type, sort by date, and re-open completed results. An uploaded file stays in the current tab’s temporary preview cache, which holds up to six originals until reload or sign-out.
 - **Model performance.** Compare seven metrics for the same device and fixture conditions. Quality changes use percentage points. Resource and throughput changes use relative percentages. Each bar pair uses its own metric scale.
-- **Researcher workspace.** Change your display name, read completion notifications, or set the default detection model, device profile, and notification preference.
+- **Profile.** View your name, photo, email, and role. Use **Edit profile** to change your display name or add, replace, or remove a photo. The demo stores your changes in the current browser.
+- **Researcher workspace.** Read completion notifications or set the default detection model, device profile, and notification preference.
 
 ## Structure and architecture
 
@@ -73,7 +74,7 @@ The frontend makes same-origin asynchronous requests to `/api`. MSW intercepts t
 | GET `/session` | Current demo user or null |
 | POST `/session` | Email and password → demo user |
 | POST `/session/end` | Clear demo session → null |
-| GET / PATCH `/profile` | Get profile or submit display name → updated user |
+| GET / PATCH `/profile` | Get the current profile or save a display name and optional avatar → updated user |
 | GET `/models`, `/devices`, `/samples` | Model, device or demo-image catalog |
 | GET `/inspections`, `/inspections/:id` | Canonical list or inspection details |
 | POST `/inspections` | Operation ID, filename, optional fixture ID, model ID → inspection and optional notice |

@@ -1,4 +1,4 @@
-import type { Benchmark, DetectionRequest, DetectionResponse, Device, Inspection, Model, Notice, Sample, User, UserSettings } from './domain';
+import type { Benchmark, DetectionRequest, DetectionResponse, Device, Inspection, Model, Notice, ProfileUpdate, Sample, User, UserSettings } from './domain';
 
 type Method = 'GET' | 'POST' | 'PATCH';
 
@@ -21,7 +21,7 @@ export interface RoadVisionApi {
   session(signal: AbortSignal): Promise<User | null>;
   login(credentials: { email: string; password: string }, signal: AbortSignal): Promise<User>;
   logout(signal: AbortSignal): Promise<null>;
-  profile(name: string, signal: AbortSignal): Promise<User>;
+  profile(update: ProfileUpdate, signal: AbortSignal): Promise<User>;
   models(signal: AbortSignal): Promise<Model[]>;
   devices(signal: AbortSignal): Promise<Device[]>;
   samples(signal: AbortSignal): Promise<Sample[]>;
@@ -39,7 +39,7 @@ export const api: RoadVisionApi = {
   session: (signal) => request('/session', signal),
   login: (data, signal) => request('/session', signal, 'POST', data),
   logout: (signal) => request('/session/end', signal, 'POST'),
-  profile: (name, signal) => request('/profile', signal, 'PATCH', { name }),
+  profile: (update, signal) => request('/profile', signal, 'PATCH', update),
   models: (signal) => request('/models', signal),
   devices: (signal) => request('/devices', signal),
   samples: (signal) => request('/samples', signal),

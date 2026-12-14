@@ -7,7 +7,8 @@ export const defectTypes = {
 export type DefectType = keyof typeof defectTypes;
 export const defectEntries = Object.entries(defectTypes) as [DefectType, (typeof defectTypes)[DefectType]][];
 
-export interface User { id: string; name: string; email: string; role: 'Researcher' }
+export interface User { id: string; name: string; email: string; role: 'Researcher'; avatarUrl?: string | null }
+export interface ProfileUpdate { name: string; avatarUrl?: string | null }
 export interface UserSettings { defaultModelId: string; defaultDeviceId: string; detectionNotifications: boolean }
 export interface Model {
   id: string;

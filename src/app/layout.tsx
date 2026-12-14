@@ -4,7 +4,7 @@ import { Bell, ChartNoAxesCombined, ChevronDown, ChevronRight, History, LayoutDa
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { Operation } from '../shared/async';
 import type { User } from '../shared/domain';
-import { Brand, InlineFeedback, MockBadge } from '../shared/ui';
+import { Brand, InlineFeedback, MockBadge, UserAvatar } from '../shared/ui';
 
 const links = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, section: 'WORKSPACE' },
@@ -40,7 +40,6 @@ export function Layout({ user, unread, logout, onLogout, children }: {
   }
   const page = location.pathname === '/profile' ? 'Profile' : location.pathname.startsWith('/inspections/') ? 'Inspection details' :
     links.find((link) => link.to === location.pathname)?.label ?? 'Workspace';
-  const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
   useEffect(() => {
     const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenu(false); };
     window.addEventListener('keydown', escape);
@@ -87,7 +86,7 @@ export function Layout({ user, unread, logout, onLogout, children }: {
           <span className="top-divider" />
           <div className="account">
             <button className="account-button" aria-expanded={menu} aria-controls={menu ? 'account-menu' : undefined} aria-label="Account options" onClick={() => setMenu(!menu)}>
-              <span className="avatar">{initials}</span><span className="account-copy"><strong>{user.name}</strong><span>{user.role}</span></span><ChevronDown size={15} className="account-chevron" />
+              <UserAvatar name={user.name} photo={user.avatarUrl} /><span className="account-copy"><strong>{user.name}</strong><span>{user.role}</span></span><ChevronDown size={15} className="account-chevron" />
             </button>
             {menu && <div className="account-menu" id="account-menu">
               <Link to="/profile" onClick={() => setMenu(false)}><UserRound size={16} /> Profile</Link>

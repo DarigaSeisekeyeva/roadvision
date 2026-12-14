@@ -1,6 +1,6 @@
 import { delay, http, HttpResponse } from 'msw';
 import { demoCredentials } from '../shared/domain';
-import type { DetectionRequest, DetectionResponse, UserSettings } from '../shared/domain';
+import type { DetectionRequest, DetectionResponse, ProfileUpdate, UserSettings } from '../shared/domain';
 import { benchmarkFor, devices, makeInspection, models, samples } from './fixtures';
 import { currentScenario, readDatabase, writeDatabase } from './database';
 
@@ -39,11 +39,14 @@ export const handlers = [
     return HttpResponse.json(readDatabase().profile);
   }),
   http.patch('/api/profile', async ({ request }) => {
-    const { name } = await request.json() as { name: string };
+    const { name, avatarUrl } = await request.json() as ProfileUpdate;
     await pause();
-    if (name.trim().length < 2 || name.trim().length > 60) return error('Enter a name between 2 and 60 characters.', 400);
+    if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 60) return error('Enter a name between 2 and 60 characters.', 400);
+    if (avatarUrl != null && (typeof avatarUrl !== 'string' || avatarUrl.length > 200_000 || !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(avatarUrl))) {
+      return error('The profile photo is invalid.', 400);
+    }
     const db = readDatabase();
-    const profile = { ...db.profile, name: name.trim() };
+    const profile = { ...db.profile, name: name.trim(), avatarUrl: avatarUrl === undefined ? db.profile.avatarUrl : avatarUrl };
     writeDatabase({ ...db, profile });
     return HttpResponse.json(profile);
   }),

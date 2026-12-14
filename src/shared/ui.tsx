@@ -2,6 +2,13 @@ import type { ReactNode } from 'react';
 import { AlertCircle, FlaskConical, Inbox, LoaderCircle } from 'lucide-react';
 import type { Operation } from './async';
 
+export function UserAvatar({ name, photo, large = false }: { name: string; photo?: string | null; large?: boolean }) {
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
+  return <span className={`avatar${large ? ' avatar-large' : ''}`}>
+    {photo ? <img src={photo} alt={large ? 'Profile photo' : ''} /> : <span aria-hidden="true">{initials}</span>}
+  </span>;
+}
+
 export function Brand({ dark = false }: { dark?: boolean }) {
   return <div className={`brand ${dark ? 'brand-dark' : ''}`}><img src="/favicon.svg" alt="" /><strong>RoadVision</strong></div>;
 }
