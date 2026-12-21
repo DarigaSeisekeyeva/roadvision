@@ -383,3 +383,16 @@ p { line-height: 1.55; }
 .profile-photo-controls p { margin-top: 4px; color: var(--muted); font-size: 12px; }
 .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .profile-identity + .profile-details, .profile-feedback { margin-top: 12px; }
+
+.virtual-history { max-height: min(62vh, 640px); overflow: auto; }
+.virtual-history .data-table { min-width: 660px; table-layout: fixed; }
+.virtual-history .data-table th { position: sticky; top: 0; z-index: 1; height: 34px; }
+.virtual-history .data-table th:first-child { width: 40%; }
+.virtual-history .data-table th:nth-child(2) { width: 16%; }
+.virtual-history .data-table th:nth-child(3) { width: 18%; }
+.virtual-history .data-table th:nth-child(4) { width: 9%; }
+.virtual-history .data-table th:last-child { width: 49px; }
+.virtual-history .image-cell { min-width: 0; }
+.virtual-history .image-cell strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.virtual-history .table-spacer td { padding: 0; border: 0; }
+.virtual-history:focus-visible { outline-offset: -2px; }

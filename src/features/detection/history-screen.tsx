@@ -9,6 +9,7 @@ import { Select } from '../../shared/select';
 import { EmptyCard, PageHeading, StatusCard } from '../../shared/ui';
 import { inspectionSelectors, loadInspections } from './state';
 import { InspectionTable } from './table';
+import { VirtualInspectionTable } from './virtual-table';
 
 export function HistoryScreen({ models }: { models: Model[] }) {
   const dispatch = useAppDispatch();
@@ -31,6 +32,7 @@ export function HistoryScreen({ models }: { models: Model[] }) {
     return matches.map(({ inspection }) => inspection);
   }, [searchableInspections, search, model, defect, order]);
 
+  const ResultTable = rows.length > 100 ? VirtualInspectionTable : InspectionTable;
   return <>
     <PageHeading title="Detection history" description="Find and review completed road surface inspections."
       action={<Link className="button primary" to="/detection/new"><Plus size={18} /> New detection</Link>} />
@@ -47,7 +49,7 @@ export function HistoryScreen({ models }: { models: Model[] }) {
           onClick={() => update({ q: '', model: '', defect: '', order: '' })}><FilterX size={15} aria-hidden="true" /> Clear</button>
       </div>
       {history.status !== 'ready' ? <StatusCard operation={history} onRetry={() => void dispatch(loadInspections())} pending="Loading inspection history…" /> :
-        rows.length ? <><InspectionTable rows={rows} historySearch={params.toString()} /><p className="table-footer">{rows.length} {rows.length === 1 ? 'inspection' : 'inspections'}</p></> :
+        rows.length ? <><ResultTable rows={rows} historySearch={params.toString()} /><p className="table-footer">{rows.length} {rows.length === 1 ? 'inspection' : 'inspections'}</p></> :
         <EmptyCard title="No inspections found">{inspections.length ? 'Try another filename or clear the filters.' : 'Completed detections will appear here.'}</EmptyCard>}
     </section>
   </>;
