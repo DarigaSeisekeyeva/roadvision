@@ -346,3 +346,26 @@ test('large history windows rows and keeps navigation, sorting and filtering ove
   await page.getByRole('button', { name: 'Continue with demo account' }).click();
   await expect(main.locator('.table-footer')).toHaveText('24 inspections');
 });
+
+test('typing immediately after Clear searches across all models', async ({ page }) => {
+  await enter(page, '/inspections?dataset=performance&model=optimized&view=review');
+
+  const main = page.getByRole('main');
+  const filename = 'road_survey_00001.jpg';
+  const search = main.getByRole('textbox', { name: 'Search by image name' });
+  await expect(main.locator('.table-footer')).toHaveText('2500 inspections');
+
+  // Deliver both interactions before React commits the query change from Clear.
+  await search.evaluate((input, value) => {
+    const clear = input.closest('.history-filters')!.querySelector<HTMLButtonElement>('.reset-filter')!;
+    clear.click();
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, filename);
+
+  await expect(main.getByRole('combobox', { name: 'Model', exact: true })).toHaveText('All models');
+  await expect(search).toHaveValue(filename);
+  await expect(main.locator('.table-footer')).toHaveText('1 inspection');
+  await expect(main.getByRole('link', { name: `Open ${filename}` })).toBeVisible();
+  expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ q: filename, view: 'review' });
+});

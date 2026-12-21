@@ -8,6 +8,8 @@ Detection history processes 5,000 deterministic road inspection records. The exp
 | Baseline | [assignment-2-baseline](https://github.com/DarigaSeisekeyeva/roadvision/tree/assignment-2-baseline) | Original rendering and loading with the larger fixture. |
 | Optimized | [assignment-2-optimized](https://github.com/DarigaSeisekeyeva/roadvision/tree/assignment-2-optimized) | Full optimization and verification. |
 
+The [optimized build with the Clear and search fix](https://github.com/DarigaSeisekeyeva/roadvision/tree/assignment-2-optimized-fix) is available for the demo. Use the two measured tags above to reproduce the comparison.
+
 ## Reproduce the comparison
 
 Check out the two tags in separate directories. Run **npm ci** and **npm run build** in each. Run these commands in the baseline and optimized checkouts, respectively.
