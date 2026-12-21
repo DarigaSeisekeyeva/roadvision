@@ -75,6 +75,26 @@ export function seededInspections(): Inspection[] {
   });
 }
 
+export function performanceInspections(): Inspection[] {
+  const firstInspection = Date.UTC(2026, 10, 5, 8);
+  const interval = 8 * 60 * 1000;
+
+  return Array.from({ length: 5_000 }, (_, index) => {
+    const sequence = String(index + 1).padStart(5, '0');
+    const sample = samples[index % samples.length];
+    const model = models[index % models.length];
+    const createdAt = new Date(firstInspection + index * interval).toISOString();
+    const inspection = makeInspection({
+      operationId: `RV-P-${sequence}`,
+      modelId: model.id,
+      sampleId: sample.id,
+      filename: sample.filename,
+    }, model, createdAt);
+
+    return { ...inspection, filename: `road_survey_${sequence}.jpg` };
+  });
+}
+
 export function benchmarkFor(deviceId: string): Benchmark {
   const resourceUse: Record<string, [number, number, number, number]> = {
     mobile: [112.4, 48.6, 156, 84],
