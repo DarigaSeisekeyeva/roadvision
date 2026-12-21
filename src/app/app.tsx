@@ -1,24 +1,24 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../shared/hooks';
 import { StatusCard } from '../shared/ui';
 import type { User } from '../shared/domain';
-import { DashboardScreen } from '../features/analytics/screen';
 import { ProfileScreen, SignInScreen } from '../features/auth/screens';
 import { restoreSession, signOut } from '../features/auth/state';
-import { DetailsScreen } from '../features/detection/details-screen';
-import { HistoryScreen } from '../features/detection/history-screen';
 import { clearImages } from '../features/detection/image';
-import { NewDetectionScreen } from '../features/detection/new-screen';
 import { inspectionSelectors, loadInspections } from '../features/detection/state';
-import { InspectionTable } from '../features/detection/table';
 import { loadDevices, loadModels } from '../features/model-performance/state';
-import { PerformanceScreen } from '../features/model-performance/screen';
-import { NotificationsScreen } from '../features/notifications/screen';
 import { loadNotifications, notificationSelectors } from '../features/notifications/state';
-import { SettingsScreen } from '../features/settings/screen';
 import { loadSettings } from '../features/settings/state';
 import { Layout } from './layout';
+
+const DashboardScreen = lazy(() => import('./dashboard-route'));
+const DetailsScreen = lazy(() => import('../features/detection/details-screen').then((module) => ({ default: module.DetailsScreen })));
+const HistoryScreen = lazy(() => import('../features/detection/history-screen').then((module) => ({ default: module.HistoryScreen })));
+const NewDetectionScreen = lazy(() => import('../features/detection/new-screen').then((module) => ({ default: module.NewDetectionScreen })));
+const PerformanceScreen = lazy(() => import('../features/model-performance/screen').then((module) => ({ default: module.PerformanceScreen })));
+const NotificationsScreen = lazy(() => import('../features/notifications/screen').then((module) => ({ default: module.NotificationsScreen })));
+const SettingsScreen = lazy(() => import('../features/settings/screen').then((module) => ({ default: module.SettingsScreen })));
 
 export function App() {
   const dispatch = useAppDispatch();
@@ -62,17 +62,19 @@ function Workspace({ user }: { user: User }) {
   };
 
   return <Layout user={user} unread={notifications.filter((notice) => !notice.read).length} logout={logout} onLogout={() => void logoutNow()}>
-    <Routes>
-      <Route path="/" element={<DashboardScreen inspections={inspections} models={models.data} history={history}
-        retry={() => void dispatch(loadInspections())} renderTable={(rows) => <InspectionTable rows={rows} />} />} />
-      <Route path="/detection/new" element={<NewDetectionScreen modelCatalog={models} defaultModelId={settings.data?.defaultModelId} retryModels={() => void dispatch(loadModels())} />} />
-      <Route path="/inspections" element={<HistoryScreen models={models.data} />} />
-      <Route path="/inspections/:id" element={<DetailsScreen />} />
-      <Route path="/models" element={<PerformanceScreen preferences={settings} />} />
-      <Route path="/notifications" element={<NotificationsScreen />} />
-      <Route path="/profile" element={<ProfileScreen user={user} />} />
-      <Route path="/settings" element={<SettingsScreen models={models} devices={devices} retryModels={() => void dispatch(loadModels())} retryDevices={() => void dispatch(loadDevices())} />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <Suspense fallback={<StatusCard operation={{ status: 'loading' }} pending="Loading page…" />}>
+      <Routes>
+        <Route path="/" element={<DashboardScreen inspections={inspections} models={models.data} history={history}
+          retry={() => void dispatch(loadInspections())} />} />
+        <Route path="/detection/new" element={<NewDetectionScreen modelCatalog={models} defaultModelId={settings.data?.defaultModelId} retryModels={() => void dispatch(loadModels())} />} />
+        <Route path="/inspections" element={<HistoryScreen models={models.data} />} />
+        <Route path="/inspections/:id" element={<DetailsScreen />} />
+        <Route path="/models" element={<PerformanceScreen preferences={settings} />} />
+        <Route path="/notifications" element={<NotificationsScreen />} />
+        <Route path="/profile" element={<ProfileScreen user={user} />} />
+        <Route path="/settings" element={<SettingsScreen models={models} devices={devices} retryModels={() => void dispatch(loadModels())} retryDevices={() => void dispatch(loadDevices())} />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   </Layout>;
 }
