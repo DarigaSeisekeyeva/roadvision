@@ -1,0 +1,98 @@
+{
+  "signIn": [
+    {
+      "path": "/assets/index-gqAGjg1d.js",
+      "encodedBytes": 110717
+    },
+    {
+      "path": "/assets/mock-BynwVC1Y.js",
+      "encodedBytes": 102180
+    },
+    {
+      "path": "/assets/browser-MISqYw36.js",
+      "encodedBytes": 3727
+    }
+  ],
+  "history": [
+    {
+      "path": "/assets/index-gqAGjg1d.js",
+      "encodedBytes": 110717
+    },
+    {
+      "path": "/assets/mock-BynwVC1Y.js",
+      "encodedBytes": 102180
+    },
+    {
+      "path": "/assets/browser-MISqYw36.js",
+      "encodedBytes": 3727
+    },
+    {
+      "path": "/assets/table-Dy_lPh8n.js",
+      "encodedBytes": 2720
+    },
+    {
+      "path": "/assets/history-screen-B6pm7Dc1.js",
+      "encodedBytes": 19433
+    },
+    {
+      "path": "/assets/check-h2QPb2Kb.js",
+      "encodedBytes": 297
+    },
+    {
+      "path": "/assets/arrow-up-right-QftHO_GT.js",
+      "encodedBytes": 340
+    },
+    {
+      "path": "/assets/select-CgnX7S2V.js",
+      "encodedBytes": 96064
+    }
+  ],
+  "dashboard": [
+    {
+      "path": "/assets/index-gqAGjg1d.js",
+      "encodedBytes": 110717
+    },
+    {
+      "path": "/assets/mock-BynwVC1Y.js",
+      "encodedBytes": 102180
+    },
+    {
+      "path": "/assets/browser-MISqYw36.js",
+      "encodedBytes": 3727
+    },
+    {
+      "path": "/assets/table-Dy_lPh8n.js",
+      "encodedBytes": 2720
+    },
+    {
+      "path": "/assets/history-screen-B6pm7Dc1.js",
+      "encodedBytes": 19433
+    },
+    {
+      "path": "/assets/check-h2QPb2Kb.js",
+      "encodedBytes": 297
+    },
+    {
+      "path": "/assets/arrow-up-right-QftHO_GT.js",
+      "encodedBytes": 340
+    },
+    {
+      "path": "/assets/select-CgnX7S2V.js",
+      "encodedBytes": 96064
+    },
+    {
+      "path": "/assets/dashboard-route-C4PdQ77r.js",
+      "encodedBytes": 411379
+    },
+    {
+      "path": "/assets/timer-DljuhuEk.js",
+      "encodedBytes": 411
+    }
+  ],
+  "geometry": {
+    "clientWidth": 356,
+    "scrollWidth": 660,
+    "firstRowHeight": 52,
+    "headerHeight": 34
+  }
+}

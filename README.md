@@ -110,3 +110,5 @@ Run `npm ci`, `npm run build`, and `npm run preview -- --port 43171 --strictPort
 Open `http://localhost:43171/inspections?dataset=performance` and sign in with **Continue with demo account**. Detection history contains 5,000 deterministic inspections with filenames `road_survey_00001.jpg` through `road_survey_05000.jpg`. Filters and sorting act on the full collection. In the Dashboard, choose **All time** to include the fixed dates.
 
 The dataset choice is per tab. Its browser database is separate from the standard workspace. Use `?dataset=standard` to return to the ordinary workspace, or `?dataset=performance&reset=1` in a benchmark tab to restore the original 5,000 records and sign out of that dataset.
+
+See the [Assignment 2 profiling methodology, results, and evidence](docs/assignment-2.md).
