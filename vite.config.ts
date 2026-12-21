@@ -6,7 +6,8 @@ export default defineConfig({
   test: { include: ['tests/**/*.test.ts'] },
   build: {
     rollupOptions: {
-      output: { manualChunks: { charts: ['recharts'], mock: ['msw', 'msw/browser'] } },
+      // Let the Dashboard dynamic import own its charts and share common React dependencies.
+      output: { manualChunks: { mock: ['msw', 'msw/browser'] } },
     },
   },
 });
