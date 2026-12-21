@@ -19,11 +19,17 @@ export function HistoryScreen({ models }: { models: Model[] }) {
   const model = params.get('model') ?? '';
   const defect = defectEntries.find(([value]) => value === params.get('defect'))?.[0] ?? '';
   const order = params.get('order') === 'old' ? 'old' : 'new';
+  const searchableInspections = useMemo(() => inspections.map((inspection) => ({
+    inspection,
+    filename: inspection.filename.toLowerCase(),
+  })), [inspections]);
   const rows = useMemo(() => {
-    const items = inspections.filter((inspection) => inspection.filename.toLowerCase().includes(search.trim().toLowerCase())
+    const query = search.trim().toLowerCase();
+    const matches = searchableInspections.filter(({ inspection, filename }) => filename.includes(query)
       && (!model || inspection.model.id === model) && (!defect || inspection.defects.some((item) => item.type === defect)));
-    return order === 'old' ? items.reverse() : items;
-  }, [inspections, search, model, defect, order]);
+    if (order === 'old') matches.reverse();
+    return matches.map(({ inspection }) => inspection);
+  }, [searchableInspections, search, model, defect, order]);
 
   return <>
     <PageHeading title="Detection history" description="Find and review completed road surface inspections."

@@ -57,8 +57,10 @@ export interface Benchmark {
 
 export const demoCredentials = { email: 'researcher@roadvision.demo', password: 'roadvision-demo' };
 
+const dayFormatter = new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' });
+
 export function dayLabel(date: string) {
-  return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric', year: 'numeric' }).format(new Date(date));
+  return dayFormatter.format(new Date(date));
 }
 
 export function dateTime(date: string) {
