@@ -306,3 +306,43 @@ test('benchmark error and retry apply to the saved device on first load', async 
   await page.getByRole('button', { name: 'Try again' }).click();
   await expect(page.getByText(/^Edge Device · RoadVision pavement reference set v1/)).toBeVisible();
 });
+
+test('large history windows rows and keeps navigation, sorting and filtering over the full dataset', async ({ page }) => {
+  await page.goto('/inspections?dataset=performance');
+  await page.getByRole('button', { name: 'Continue with demo account' }).click();
+
+  const main = page.getByRole('main');
+  const viewport = main.getByRole('region', { name: 'Inspection history rows' });
+  const search = main.getByLabel('Search by image name');
+  const rowCount = viewport.locator('tbody tr:not([aria-hidden=true])');
+  await expect(main.locator('.table-footer')).toHaveText('5000 inspections');
+  await expect(viewport.getByRole('table')).toHaveAttribute('aria-rowcount', '5001');
+  await expect(viewport.getByRole('link', { name: 'Open road_survey_05000.jpg' })).toBeVisible();
+  expect(await rowCount.count()).toBeLessThan(100);
+
+  await viewport.focus();
+  await viewport.press('End');
+  await expect(viewport.getByRole('link', { name: 'Open road_survey_00001.jpg' })).toBeVisible();
+  await chooseOption(page, 'Sort by date', 'Oldest first');
+  await expect(main.getByRole('combobox', { name: 'Sort by date' })).toHaveText('Oldest first');
+  await expect(viewport.getByRole('link', { name: 'Open road_survey_00001.jpg' })).toBeVisible();
+
+  await search.fill('road_survey_04999.jpg');
+  await expect(main.locator('.table-footer')).toHaveText('1 inspection');
+  await main.getByRole('link', { name: 'Open road_survey_04999.jpg' }).click();
+  await expect(main.getByRole('heading', { name: 'Inspection details' })).toBeVisible();
+  await expect(main.getByText('road_survey_04999.jpg', { exact: true }).first()).toBeVisible();
+  await main.getByRole('link', { name: 'Detection history' }).click();
+  await expect(search).toHaveValue('road_survey_04999.jpg');
+  await expect(main.getByRole('combobox', { name: 'Sort by date' })).toHaveText('Oldest first');
+
+  await main.getByRole('button', { name: 'Clear', exact: true }).click();
+  await chooseOption(page, 'Model', 'Optimized CNN');
+  await expect(main.locator('.table-footer')).toHaveText('2500 inspections');
+  await search.fill('a-file-that-does-not-exist.jpg');
+  await expect(main.getByText('No inspections found')).toBeVisible();
+
+  await page.goto('/inspections?dataset=standard');
+  await page.getByRole('button', { name: 'Continue with demo account' }).click();
+  await expect(main.locator('.table-footer')).toHaveText('24 inspections');
+});
